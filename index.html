@@ -273,6 +273,27 @@
       color: #e0e7ff;
       border: 1px solid color-mix(in srgb, var(--color-primary) 35%, transparent);
     }
+    .msg-mention-everyone {
+      display: inline-block;
+      padding: 0.05rem 0.35rem;
+      border-radius: 0.375rem;
+      font-size: 0.88em;
+      font-weight: 700;
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+    .msg-card-mentioned {
+      border-left: 3px solid #f59e0b !important;
+      background: color-mix(in srgb, #f59e0b 8%, var(--bg-card)) !important;
+    }
+    .custom-emoji-inline {
+      display: inline-block;
+      width: 1.35em;
+      height: 1.35em;
+      vertical-align: -0.25em;
+      object-fit: contain;
+    }
     .msg-spoiler {
       padding: 0.05rem 0.3rem;
       border-radius: 0.3rem;
@@ -295,6 +316,38 @@
     .cluster-flash {
       box-shadow: 0 0 0 2px var(--color-primary);
       background: var(--bg-elevated) !important;
+    }
+
+    .status-dot-online { background-color: #22c55e; }
+    .status-dot-idle {
+      background-color: #f59e0b;
+      box-shadow: inset -3px -3px 0 0 #090d16;
+    }
+    .status-dot-dnd {
+      background-color: #ef4444;
+      position: relative;
+    }
+    .status-dot-dnd::after {
+      content: '';
+      position: absolute;
+      left: 22%;
+      right: 22%;
+      top: 42%;
+      height: 16%;
+      background: #090d16;
+      border-radius: 99px;
+    }
+    .status-dot-invisible {
+      background-color: #475569;
+      border: 2px solid #a855f7;
+    }
+    .status-dot-offline { background-color: #475569; }
+
+    #messageInput {
+      resize: none;
+      overflow-y: auto;
+      max-height: 140px;
+      line-height: 1.4;
     }
   </style>
 </head>
@@ -335,13 +388,15 @@
               <i data-lucide="timer" class="w-3 h-3"></i>
               <span id="slowmodeHeaderText">0s</span>
             </span>
-            <span
+            <button
               id="stealthBadge"
-              class="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 shrink-0"
+              type="button"
+              title="Click to switch Bot Status (Online, Idle, DnD, Invisible)"
+              class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/5 text-slate-200 border border-white/15 hover:border-white/30 shrink-0 transition"
             >
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-              Stealth Invisible
-            </span>
+              <span id="headerStatusDot" class="w-2.5 h-2.5 rounded-full status-dot-offline"></span>
+              <span id="headerStatusText">Offline</span>
+            </button>
           </div>
           <p id="headerGuildName" class="text-[11px] sm:text-xs text-slate-400 truncate">
             Connect bot token &amp; worker proxy in Settings
@@ -352,6 +407,16 @@
 
     <!-- Header Controls -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button
+        id="toggleMembersBtn"
+        type="button"
+        title="Toggle Server Members &amp; Roles"
+        class="h-10 px-2.5 sm:px-3 rounded-xl glass-card flex items-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95"
+      >
+        <i data-lucide="users" class="w-4 h-4 text-emerald-300"></i>
+        <span class="hidden lg:inline">Members</span>
+      </button>
+
       <button
         id="channelInfoBtn"
         type="button"
@@ -375,10 +440,10 @@
       <button
         id="gatewayToggleBtn"
         type="button"
-        title="Connect / Disconnect Stealth Gateway (status: invisible)"
+        title="Connect / Disconnect Gateway"
         class="h-10 px-2.5 sm:px-3 rounded-xl glass-card flex items-center gap-2 text-xs font-semibold text-slate-200 hover:text-white active:scale-95"
       >
-        <span id="gatewayDot" class="w-2 h-2 rounded-full bg-rose-500"></span>
+        <span id="gatewayDot" class="w-2.5 h-2.5 rounded-full status-dot-offline"></span>
         <span id="gatewayLabel" class="hidden sm:inline">Offline</span>
       </button>
 
@@ -498,25 +563,23 @@
         <!-- Bot Identity Footer -->
         <div class="p-3 bg-black/35 border-t border-white/10 flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2.5 min-w-0">
-            <div class="relative shrink-0">
+            <button id="botStatusTriggerBtn" type="button" title="Change Bot Status (Online, Idle, DnD, Invisible)" class="relative shrink-0 text-left group">
               <img
                 id="botAvatarImg"
                 src="https://cdn.discordapp.com/embed/avatars/0.png"
                 alt="Bot avatar"
                 onerror="this.src='https://placehold.co/72x72/1e293b/f8fafc?text=BOT'"
-                class="w-9 h-9 rounded-full object-cover border border-white/15 bg-slate-800"
+                class="w-9 h-9 rounded-full object-cover border border-white/15 bg-slate-800 group-hover:brightness-110 transition"
               />
               <span
-                title="Invisible Presence"
-                class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-slate-600 border-2 border-slate-950 flex items-center justify-center"
-              >
-                <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
-              </span>
-            </div>
+                id="botPresenceBadge"
+                class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full status-dot-offline border-2 border-slate-950"
+              ></span>
+            </button>
             <div class="min-w-0">
               <div id="botNameLabel" class="text-xs font-bold text-white truncate">Stealth Bot</div>
-              <div id="botStatusLabel" class="text-[10px] font-medium text-emerald-300 truncate">
-                Invisible when connected
+              <div id="botStatusLabel" class="text-[10px] font-medium text-slate-400 truncate">
+                Gateway Idle (Disconnected)
               </div>
             </div>
           </div>
@@ -577,11 +640,11 @@
                   StealthMod Command Center
                 </h2>
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">
-                  Invisible Presence
+                  Multi-Status Presence
                 </span>
               </div>
               <p id="homeBotSubtitle" class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl">
-                Monitor servers, inspect rich embeds, reply to Direct Messages, upload any file format, and moderate messages silently through your Cloudflare Worker proxy.
+                Monitor servers, inspect rich embeds, switch Online / Idle / DnD / Invisible statuses, manage member roles, upload custom emojis and stickers, and moderate silently via your Cloudflare Worker proxy.
               </p>
             </div>
           </div>
@@ -593,7 +656,7 @@
               class="px-4 py-2.5 rounded-2xl btn-accent text-xs font-bold flex items-center gap-2"
             >
               <i data-lucide="radio" class="w-4 h-4"></i>
-              <span>Toggle Stealth Gateway</span>
+              <span>Toggle Gateway</span>
             </button>
             <button
               id="homeOpenSettingsBtn"
@@ -632,7 +695,7 @@
               <i data-lucide="gavel" class="w-4 h-4 text-amber-400"></i>
             </div>
             <p id="statModCount" class="text-2xl font-extrabold text-white">0</p>
-            <p class="text-[11px] text-slate-400">Deletes, timeouts, kicks, bans</p>
+            <p class="text-[11px] text-slate-400">Deletes, edits, roles, bans</p>
           </div>
 
           <div class="glass-card rounded-2xl p-4 space-y-1">
@@ -640,8 +703,8 @@
               <span>Gateway Intents</span>
               <i data-lucide="cpu" class="w-4 h-4 text-emerald-400"></i>
             </div>
-            <p id="statIntentsVal" class="text-2xl font-extrabold font-mono text-white">41473</p>
-            <p class="text-[11px] text-slate-400">Guilds + Content + DMs</p>
+            <p id="statIntentsVal" class="text-2xl font-extrabold font-mono text-white">37635</p>
+            <p class="text-[11px] text-slate-400">Guilds + Members + Presences + DMs</p>
           </div>
         </div>
 
@@ -824,14 +887,20 @@
               <p id="replySnippetLabel" class="text-[11px] text-slate-400 truncate"></p>
             </div>
           </div>
-          <button
-            id="clearReplyBtn"
-            type="button"
-            aria-label="Cancel reply"
-            class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 shrink-0"
-          >
-            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-          </button>
+          <div class="flex items-center gap-2 shrink-0">
+            <label class="flex items-center gap-1 text-[11px] text-slate-300 cursor-pointer select-none">
+              <input id="replyPingToggle" type="checkbox" checked class="rounded accent-sky-400" />
+              <span>Ping</span>
+            </label>
+            <button
+              id="clearReplyBtn"
+              type="button"
+              aria-label="Cancel reply"
+              class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 shrink-0"
+            >
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
         </div>
 
         <!-- Multi-File Attachment Preview Bar -->
@@ -853,10 +922,40 @@
         </div>
 
         <!-- Composer Bar -->
-        <div class="px-3 sm:px-6 pb-3 sm:pb-5 pt-1 shrink-0">
+        <div class="px-3 sm:px-6 pb-3 sm:pb-5 pt-1 shrink-0 relative">
+          <!-- @Mention Autocomplete Popover -->
+          <div
+            id="mentionAutocomplete"
+            class="hidden absolute bottom-full left-3 sm:left-6 right-3 sm:right-6 mb-2 max-h-56 overflow-y-auto rounded-2xl glass-surface border border-white/15 shadow-2xl p-1.5 z-30 animate-menuReveal"
+          ></div>
+
+          <!-- Emoji / Sticker / GIF Picker Popover -->
+          <div
+            id="mediaPickerPopover"
+            class="hidden absolute bottom-full right-3 sm:right-6 mb-2 w-[92vw] max-w-sm rounded-2xl glass-surface border border-white/15 shadow-2xl p-3 z-30 space-y-2.5 animate-menuReveal"
+          >
+            <div class="flex items-center justify-between gap-1 border-b border-white/10 pb-2">
+              <div class="flex items-center gap-1">
+                <button type="button" data-picker-tab="emojis" class="picker-tab-btn px-2.5 py-1 rounded-lg text-xs font-bold btn-accent">Emojis</button>
+                <button type="button" data-picker-tab="stickers" class="picker-tab-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-white/10">Stickers</button>
+                <button type="button" data-picker-tab="gifs" class="picker-tab-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-white/10">GIFs</button>
+              </div>
+              <button id="closeMediaPickerBtn" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+            <input
+              id="mediaPickerSearch"
+              type="text"
+              placeholder="Search emojis, stickers, or GIPHY GIFs..."
+              class="w-full rounded-xl bg-black/45 border border-white/15 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-white/35"
+            />
+            <div id="mediaPickerBody" class="max-h-64 overflow-y-auto grid grid-cols-4 gap-1.5"></div>
+          </div>
+
           <form
             id="composerForm"
-            class="glass-card rounded-2xl px-2.5 sm:px-3.5 py-2 flex items-center gap-2 focus-within:border-white/25"
+            class="glass-card rounded-2xl px-2.5 sm:px-3.5 py-2 flex items-end gap-1.5 sm:gap-2 focus-within:border-white/25"
           >
             <input
               id="attachmentInput"
@@ -873,13 +972,40 @@
               <i data-lucide="paperclip" class="w-5 h-5"></i>
             </button>
 
-            <input
+            <textarea
               id="messageInput"
-              type="text"
+              rows="1"
               autocomplete="off"
-              placeholder="Message or drop any file here..."
+              placeholder="Message (Enter = line break, Ctrl+Enter = send)..."
               class="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none px-1 py-2 disabled:opacity-50"
-            />
+            ></textarea>
+
+            <span id="charCountLabel" class="hidden sm:inline text-[10px] font-mono text-slate-500 pb-2.5 shrink-0">0/2000</span>
+
+            <button
+              id="openEmojiPickerBtn"
+              type="button"
+              title="Emojis &amp; Server Emojis"
+              class="h-10 w-9 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition shrink-0"
+            >
+              <i data-lucide="smile" class="w-4 h-4"></i>
+            </button>
+            <button
+              id="openStickerPickerBtn"
+              type="button"
+              title="Stickers"
+              class="h-10 w-9 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition shrink-0"
+            >
+              <i data-lucide="sticker" class="w-4 h-4"></i>
+            </button>
+            <button
+              id="openGifPickerBtn"
+              type="button"
+              title="Send GIFs"
+              class="h-10 px-2 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center text-[11px] font-mono font-bold transition shrink-0"
+            >
+              GIF
+            </button>
 
             <button
               id="sendBtn"
@@ -894,6 +1020,50 @@
         </div>
       </section>
     </main>
+
+    <!-- RIGHT SERVER MEMBERS & ROLES DRAWER -->
+    <aside
+      id="memberDrawer"
+      class="hidden w-72 max-w-[85vw] glass-surface border-l flex-col shrink-0 z-20 fixed lg:static inset-y-0 right-0"
+    >
+      <div class="h-14 px-3.5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+        <div class="min-w-0">
+          <h3 class="text-xs font-extrabold text-white truncate">Server Members</h3>
+          <p id="memberCountLabel" class="text-[10px] font-mono text-slate-400">0 loaded</p>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="refreshMembersBtn" type="button" title="Reload Members" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="closeMembersBtn" type="button" title="Close Members" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="p-2.5 border-b border-white/10 space-y-2 shrink-0">
+        <input
+          id="memberSearchInput"
+          type="text"
+          placeholder="Filter members or ID..."
+          class="w-full rounded-xl bg-black/45 border border-white/15 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-white/35"
+        />
+        <div class="flex items-center justify-between gap-1.5">
+          <button id="openEmojiStudioBtn" type="button" class="flex-1 py-1.5 px-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200 flex items-center justify-center gap-1">
+            <i data-lucide="smile-plus" class="w-3.5 h-3.5 text-amber-300"></i>
+            <span>Emojis</span>
+          </button>
+          <button id="openStickerStudioBtn" type="button" class="flex-1 py-1.5 px-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-semibold text-slate-200 flex items-center justify-center gap-1">
+            <i data-lucide="sticker" class="w-3.5 h-3.5 text-fuchsia-300"></i>
+            <span>Stickers</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="memberList" class="flex-1 overflow-y-auto p-2 space-y-1">
+        <p class="text-xs text-slate-500 text-center py-8">Select a server to load members.</p>
+      </div>
+    </aside>
   </div>
 
   <!-- MESSAGE '...' ACTION DROPDOWN -->
@@ -910,6 +1080,26 @@
     >
       <i data-lucide="corner-up-left" class="w-4 h-4 text-emerald-400 shrink-0"></i>
       <span>Reply to Message</span>
+    </button>
+
+    <button
+      id="actionEditMsgBtn"
+      type="button"
+      role="menuitem"
+      class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none"
+    >
+      <i data-lucide="pencil" class="w-4 h-4 text-amber-300 shrink-0"></i>
+      <span>Edit Message</span>
+    </button>
+
+    <button
+      id="actionRolesBtn"
+      type="button"
+      role="menuitem"
+      class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none"
+    >
+      <i data-lucide="shield" class="w-4 h-4 text-violet-400 shrink-0"></i>
+      <span>Manage Roles</span>
     </button>
 
     <button
@@ -983,6 +1173,89 @@
       <i data-lucide="gavel" class="w-4 h-4 text-rose-400 shrink-0"></i>
       <span>Ban Member</span>
     </button>
+  </div>
+
+  <!-- BOT STATUS SWITCHER MENU -->
+  <div
+    id="statusMenu"
+    class="hidden fixed z-50 w-60 rounded-2xl glass-surface border border-white/15 shadow-2xl p-2 space-y-1 animate-menuReveal"
+  >
+    <p class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Bot Presence</p>
+    <button type="button" data-status-val="online" class="status-choice-btn w-full px-2.5 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:bg-white/10 flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full status-dot-online shrink-0"></span><span>Online</span>
+    </button>
+    <button type="button" data-status-val="idle" class="status-choice-btn w-full px-2.5 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:bg-white/10 flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full status-dot-idle shrink-0"></span><span>Idle</span>
+    </button>
+    <button type="button" data-status-val="dnd" class="status-choice-btn w-full px-2.5 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:bg-white/10 flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full status-dot-dnd shrink-0"></span><span>Do Not Disturb</span>
+    </button>
+    <button type="button" data-status-val="invisible" class="status-choice-btn w-full px-2.5 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:bg-white/10 flex items-center gap-2.5">
+      <span class="w-2.5 h-2.5 rounded-full status-dot-invisible shrink-0"></span><span>Invisible (Stealth)</span>
+    </button>
+    <div class="pt-1 border-t border-white/10">
+      <input
+        id="customStatusQuickInput"
+        type="text"
+        placeholder="Custom status (press Enter)..."
+        class="w-full rounded-lg bg-black/45 border border-white/15 px-2.5 py-1.5 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-white/35"
+      />
+    </div>
+  </div>
+
+  <!-- MEMBER ROLES & QUICK ACTIONS MODAL -->
+  <div id="rolesModal" class="modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 pointer-events-none invisible">
+    <div class="modal-dialog w-full max-w-md max-h-[85vh] flex flex-col rounded-3xl glass-surface border border-white/15 p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+        <div class="min-w-0">
+          <h3 id="rolesModalTitle" class="text-base font-extrabold text-white truncate">Member Details &amp; Roles</h3>
+          <p id="rolesModalSubtitle" class="text-[11px] text-slate-400 truncate">Click roles to toggle assignment</p>
+        </div>
+        <button id="closeRolesModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <button id="rolesMentionBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold text-sky-300">Mention User</button>
+        <button id="rolesDmBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold text-fuchsia-300">Open DM</button>
+        <button id="rolesCopyIdBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold text-slate-200">Copy ID</button>
+      </div>
+      <div id="rolesModalList" class="flex-1 overflow-y-auto space-y-1.5 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- EMOJI & STICKER UPLOAD STUDIO MODAL -->
+  <div id="expressionModal" class="modal-backdrop fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 pointer-events-none invisible">
+    <div class="modal-dialog w-full max-w-lg max-h-[88vh] overflow-y-auto rounded-3xl glass-surface border border-white/15 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
+        <h3 id="expressionModalTitle" class="text-base font-extrabold text-white">Server Expressions Studio</h3>
+        <button id="closeExpressionModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="uploadEmojiForm" class="p-3.5 rounded-2xl bg-black/30 border border-white/10 space-y-2.5">
+        <p class="text-xs font-bold text-white">Upload Custom Emoji (max 256 KiB, auto-fits 128×128 static)</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="newEmojiName" type="text" required pattern="[A-Za-z0-9_]{2,32}" placeholder="emoji_name (2-32 chars)" class="rounded-xl bg-black/45 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-500" />
+          <input id="newEmojiFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp" required class="text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-white/10 file:text-white" />
+        </div>
+        <button type="submit" class="px-3.5 py-2 rounded-xl btn-accent text-xs font-bold">Upload Emoji</button>
+      </form>
+
+      <form id="uploadStickerForm" class="p-3.5 rounded-2xl bg-black/30 border border-white/10 space-y-2.5">
+        <p class="text-xs font-bold text-white">Upload Server Sticker (PNG/APNG/GIF/JSON, max 512 KiB, 320×320)</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="newStickerName" type="text" minlength="2" maxlength="30" required placeholder="Sticker name (2-30 chars)" class="rounded-xl bg-black/45 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-500" />
+          <input id="newStickerTags" type="text" maxlength="200" required placeholder="Tag (e.g. wave, laugh)" class="rounded-xl bg-black/45 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-500" />
+        </div>
+        <input id="newStickerDesc" type="text" maxlength="100" placeholder="Optional description (2-100 chars)" class="w-full rounded-xl bg-black/45 border border-white/15 px-3 py-2 text-xs text-white placeholder-slate-500" />
+        <input id="newStickerFile" type="file" accept=".png,.apng,.gif,.json" required class="w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-white/10 file:text-white" />
+        <button type="submit" class="px-3.5 py-2 rounded-xl btn-accent text-xs font-bold">Upload Sticker</button>
+      </form>
+
+      <div id="expressionManageList" class="space-y-1.5 max-h-52 overflow-y-auto"></div>
+    </div>
   </div>
 
   <!-- CHANNEL & SERVER DESCRIPTION MODAL -->
@@ -1201,28 +1474,56 @@
       </div>
 
       <div class="space-y-1.5">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <label for="intentsInput" class="text-xs font-bold text-slate-200">Gateway Intents Bitfield</label>
-          <button
-            id="presetIntentsBtn"
-            type="button"
-            class="text-[11px] font-semibold text-emerald-300 hover:underline"
-          >
-            Use Recommended (41473)
-          </button>
+          <div class="flex items-center gap-3">
+            <button
+              id="presetIntentsNoPresencesBtn"
+              type="button"
+              class="text-[11px] font-semibold text-sky-300 hover:underline"
+            >
+              No Presences (37379)
+            </button>
+            <button
+              id="presetIntentsBtn"
+              type="button"
+              class="text-[11px] font-semibold text-emerald-300 hover:underline"
+            >
+              Recommended w/ Statuses (37635)
+            </button>
+          </div>
         </div>
         <input
           id="intentsInput"
           type="number"
           min="0"
           step="1"
-          placeholder="41473"
+          placeholder="37635"
           class="w-full rounded-xl bg-black/45 border border-white/15 px-3.5 py-2.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-white/35"
         />
         <p class="text-[11px] text-slate-400 leading-relaxed">
-          <span class="font-mono text-slate-300">41473</span> = <span class="font-mono">GUILDS (1)</span> + <span class="font-mono">GUILD_MEMBERS (2)</span> + <span class="font-mono">GUILD_MESSAGES (512)</span> + <span class="font-mono">DIRECT_MESSAGES (4096)</span> + <span class="font-mono">MESSAGE_CONTENT (32768)</span>.
+          <span class="font-mono text-slate-300">37635</span> = <span class="font-mono">GUILDS (1)</span> + <span class="font-mono">GUILD_MEMBERS (2)</span> + <span class="font-mono">GUILD_PRESENCES (256)</span> + <span class="font-mono">GUILD_MESSAGES (512)</span> + <span class="font-mono">DIRECT_MESSAGES (4096)</span> + <span class="font-mono">MESSAGE_CONTENT (32768)</span>. Enable these privileged intents in the Discord Developer Portal.
         </p>
       </div>
+
+      <div class="space-y-1.5">
+        <label for="giphyKeyInput" class="block text-xs font-bold text-slate-200">GIPHY API Key (for GIF Search Picker)</label>
+        <input
+          id="giphyKeyInput"
+          type="password"
+          autocomplete="off"
+          placeholder="Paste GIPHY API key from developers.giphy.com"
+          class="w-full rounded-xl bg-black/45 border border-white/15 px-3.5 py-2.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-white/35"
+        />
+        <p class="text-[11px] text-slate-400">
+          Uses GIPHY directly from the browser via CORS. You can also paste any direct .gif URL in the GIF picker without a key.
+        </p>
+      </div>
+
+      <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-black/30 border border-white/10 cursor-pointer">
+        <span class="text-xs font-semibold text-slate-200">Pressing Enter inserts a line break (Ctrl/Cmd+Enter sends)</span>
+        <input id="enterNewlineToggle" type="checkbox" checked class="w-4 h-4 accent-sky-400" />
+      </label>
 
       <div class="space-y-2">
         <span class="block text-xs font-bold text-slate-200">Gradient Theme Presets</span>
@@ -1351,7 +1652,13 @@
       EMBED_LINKS: 1n << 14n,
       ATTACH_FILES: 1n << 15n,
       READ_MESSAGE_HISTORY: 1n << 16n,
+      MENTION_EVERYONE: 1n << 17n,
+      USE_EXTERNAL_EMOJIS: 1n << 18n,
+      MANAGE_ROLES: 1n << 28n,
+      MANAGE_GUILD_EXPRESSIONS: 1n << 30n,
+      USE_EXTERNAL_STICKERS: 1n << 37n,
       MODERATE_MEMBERS: 1n << 40n,
+      CREATE_GUILD_EXPRESSIONS: 1n << 43n,
     };
 
     const PRESET_COLORS = {
@@ -1370,6 +1677,18 @@
       primaryColor: 'stealthmod_primary_color',
       secondaryColor: 'stealthmod_secondary_color',
       dmChannels: 'stealthmod_dm_channels',
+      botStatus: 'stealthmod_bot_status',
+      customStatus: 'stealthmod_custom_status',
+      giphyKey: 'stealthmod_giphy_key',
+      enterNewline: 'stealthmod_enter_newline',
+    };
+
+    const STATUS_META = {
+      online: { label: 'Online', cls: 'status-dot-online', textCls: 'text-emerald-300' },
+      idle: { label: 'Idle', cls: 'status-dot-idle', textCls: 'text-amber-300' },
+      dnd: { label: 'Do Not Disturb', cls: 'status-dot-dnd', textCls: 'text-rose-300' },
+      invisible: { label: 'Invisible', cls: 'status-dot-invisible', textCls: 'text-violet-300' },
+      offline: { label: 'Offline', cls: 'status-dot-offline', textCls: 'text-slate-400' },
     };
 
     const MAX_FREE_UPLOAD_BYTES = 20 * 1024 * 1024;
@@ -1385,13 +1704,42 @@
       }
     }
 
+    function loadInitialIntents() {
+      const stored = localStorage.getItem(STORAGE_KEYS.intents);
+      if (stored === null |
+
+| stored === '41473') return 37635;
+      const parsed = parseInt(stored, 10);
+      return Number.isNaN(parsed) ? 37635 : parsed;
+    }
+
     const state = {
-      token: localStorage.getItem(STORAGE_KEYS.token) || '',
-      proxyUrl: localStorage.getItem(STORAGE_KEYS.proxyUrl) || '',
-      intents: parseInt(localStorage.getItem(STORAGE_KEYS.intents) || '41473', 10) || 41473,
-      themePreset: localStorage.getItem(STORAGE_KEYS.themePreset) || 'cyberpunk',
-      primaryColor: localStorage.getItem(STORAGE_KEYS.primaryColor) || '#00f0ff',
-      secondaryColor: localStorage.getItem(STORAGE_KEYS.secondaryColor) || '#ff007a',
+      token: localStorage.getItem(STORAGE_KEYS.token) |
+
+| '',
+      proxyUrl: localStorage.getItem(STORAGE_KEYS.proxyUrl) |
+
+| '',
+      intents: loadInitialIntents(),
+      themePreset: localStorage.getItem(STORAGE_KEYS.themePreset) |
+
+| 'cyberpunk',
+      primaryColor: localStorage.getItem(STORAGE_KEYS.primaryColor) |
+
+| '#00f0ff',
+      secondaryColor: localStorage.getItem(STORAGE_KEYS.secondaryColor) |
+
+| '#ff007a',
+      botStatus: localStorage.getItem(STORAGE_KEYS.botStatus) |
+
+| 'online',
+      customStatus: localStorage.getItem(STORAGE_KEYS.customStatus) |
+
+| '',
+      giphyKey: localStorage.getItem(STORAGE_KEYS.giphyKey) |
+
+| '',
+      enterNewline: localStorage.getItem(STORAGE_KEYS.enterNewline) !== 'false',
 
       viewMode: 'home',
       botUser: null,
@@ -1399,6 +1747,10 @@
       activeGuild: null,
       activeGuildFull: null,
       guildRoles: new Map(),
+      guildMembers: new Map(),
+      guildPresences: new Map(),
+      guildEmojis: [],
+      guildStickers: [],
       botMember: null,
       botPermissions: 0n,
       botTopRolePos: 0,
@@ -1418,6 +1770,9 @@
       loadingHistory: false,
       pendingFiles: [],
       replyingToMessage: null,
+      editingMessageId: null,
+      activePickerTab: 'emojis',
+      rolesTargetMember: null,
 
       selectedMessage: null,
       pendingModAction: null,
@@ -1441,7 +1796,9 @@
       botPermSummary: document.getElementById('botPermSummary'),
       guildPermsStrip: document.getElementById('guildPermsStrip'),
       channelList: document.getElementById('channelList'),
+      botStatusTriggerBtn: document.getElementById('botStatusTriggerBtn'),
       botAvatarImg: document.getElementById('botAvatarImg'),
+      botPresenceBadge: document.getElementById('botPresenceBadge'),
       botNameLabel: document.getElementById('botNameLabel'),
       botStatusLabel: document.getElementById('botStatusLabel'),
       quickSettingsBtn: document.getElementById('quickSettingsBtn'),
@@ -1452,6 +1809,10 @@
       nsfwHeaderBadge: document.getElementById('nsfwHeaderBadge'),
       slowmodeHeaderBadge: document.getElementById('slowmodeHeaderBadge'),
       slowmodeHeaderText: document.getElementById('slowmodeHeaderText'),
+      stealthBadge: document.getElementById('stealthBadge'),
+      headerStatusDot: document.getElementById('headerStatusDot'),
+      headerStatusText: document.getElementById('headerStatusText'),
+      toggleMembersBtn: document.getElementById('toggleMembersBtn'),
       channelInfoBtn: document.getElementById('channelInfoBtn'),
       openSearchBtn: document.getElementById('openSearchBtn'),
       gatewayToggleBtn: document.getElementById('gatewayToggleBtn'),
@@ -1466,6 +1827,15 @@
 
       mainDropZone: document.getElementById('mainDropZone'),
       dragOverlay: document.getElementById('dragOverlay'),
+
+      memberDrawer: document.getElementById('memberDrawer'),
+      closeMembersBtn: document.getElementById('closeMembersBtn'),
+      refreshMembersBtn: document.getElementById('refreshMembersBtn'),
+      memberCountLabel: document.getElementById('memberCountLabel'),
+      memberSearchInput: document.getElementById('memberSearchInput'),
+      memberList: document.getElementById('memberList'),
+      openEmojiStudioBtn: document.getElementById('openEmojiStudioBtn'),
+      openStickerStudioBtn: document.getElementById('openStickerStudioBtn'),
 
       homeView: document.getElementById('homeView'),
       homeBotAvatar: document.getElementById('homeBotAvatar'),
@@ -1505,6 +1875,7 @@
       replyBar: document.getElementById('replyBar'),
       replyTargetLabel: document.getElementById('replyTargetLabel'),
       replySnippetLabel: document.getElementById('replySnippetLabel'),
+      replyPingToggle: document.getElementById('replyPingToggle'),
       clearReplyBtn: document.getElementById('clearReplyBtn'),
 
       attachmentBar: document.getElementById('attachmentBar'),
@@ -1516,10 +1887,21 @@
       attachmentInput: document.getElementById('attachmentInput'),
       attachBtn: document.getElementById('attachBtn'),
       messageInput: document.getElementById('messageInput'),
+      charCountLabel: document.getElementById('charCountLabel'),
+      mentionAutocomplete: document.getElementById('mentionAutocomplete'),
+      mediaPickerPopover: document.getElementById('mediaPickerPopover'),
+      mediaPickerSearch: document.getElementById('mediaPickerSearch'),
+      mediaPickerBody: document.getElementById('mediaPickerBody'),
+      closeMediaPickerBtn: document.getElementById('closeMediaPickerBtn'),
+      openEmojiPickerBtn: document.getElementById('openEmojiPickerBtn'),
+      openStickerPickerBtn: document.getElementById('openStickerPickerBtn'),
+      openGifPickerBtn: document.getElementById('openGifPickerBtn'),
       sendBtn: document.getElementById('sendBtn'),
 
       messageActionMenu: document.getElementById('messageActionMenu'),
       actionReplyBtn: document.getElementById('actionReplyBtn'),
+      actionEditMsgBtn: document.getElementById('actionEditMsgBtn'),
+      actionRolesBtn: document.getElementById('actionRolesBtn'),
       actionDmUserBtn: document.getElementById('actionDmUserBtn'),
       actionCopyIdBtn: document.getElementById('actionCopyIdBtn'),
       actionCopyMsgIdBtn: document.getElementById('actionCopyMsgIdBtn'),
@@ -1527,6 +1909,31 @@
       actionTimeoutBtn: document.getElementById('actionTimeoutBtn'),
       actionKickBtn: document.getElementById('actionKickBtn'),
       actionBanBtn: document.getElementById('actionBanBtn'),
+
+      statusMenu: document.getElementById('statusMenu'),
+      customStatusQuickInput: document.getElementById('customStatusQuickInput'),
+
+      rolesModal: document.getElementById('rolesModal'),
+      rolesModalTitle: document.getElementById('rolesModalTitle'),
+      rolesModalSubtitle: document.getElementById('rolesModalSubtitle'),
+      rolesModalList: document.getElementById('rolesModalList'),
+      closeRolesModalBtn: document.getElementById('closeRolesModalBtn'),
+      rolesMentionBtn: document.getElementById('rolesMentionBtn'),
+      rolesDmBtn: document.getElementById('rolesDmBtn'),
+      rolesCopyIdBtn: document.getElementById('rolesCopyIdBtn'),
+
+      expressionModal: document.getElementById('expressionModal'),
+      expressionModalTitle: document.getElementById('expressionModalTitle'),
+      closeExpressionModalBtn: document.getElementById('closeExpressionModalBtn'),
+      uploadEmojiForm: document.getElementById('uploadEmojiForm'),
+      newEmojiName: document.getElementById('newEmojiName'),
+      newEmojiFile: document.getElementById('newEmojiFile'),
+      uploadStickerForm: document.getElementById('uploadStickerForm'),
+      newStickerName: document.getElementById('newStickerName'),
+      newStickerTags: document.getElementById('newStickerTags'),
+      newStickerDesc: document.getElementById('newStickerDesc'),
+      newStickerFile: document.getElementById('newStickerFile'),
+      expressionManageList: document.getElementById('expressionManageList'),
 
       infoModal: document.getElementById('infoModal'),
       infoModalTitle: document.getElementById('infoModalTitle'),
@@ -1564,6 +1971,9 @@
       proxyUrlInput: document.getElementById('proxyUrlInput'),
       intentsInput: document.getElementById('intentsInput'),
       presetIntentsBtn: document.getElementById('presetIntentsBtn'),
+      presetIntentsNoPresencesBtn: document.getElementById('presetIntentsNoPresencesBtn'),
+      giphyKeyInput: document.getElementById('giphyKeyInput'),
+      enterNewlineToggle: document.getElementById('enterNewlineToggle'),
       primaryColorPicker: document.getElementById('primaryColorPicker'),
       secondaryColorPicker: document.getElementById('secondaryColorPicker'),
       customSwatchPreview: document.getElementById('customSwatchPreview'),
@@ -1584,7 +1994,9 @@
       if (!url) return null;
       try {
         const parsed = new URL(String(url));
-        if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+        if (parsed.protocol === 'http:' |
+
+| parsed.protocol === 'https:') {
           return parsed.href;
         }
       } catch (_) {}
@@ -1592,14 +2004,18 @@
     }
 
     function formatBytes(bytes) {
-      const b = Number(bytes || 0);
+      const b = Number(bytes |
+
+| 0);
       if (b < 1024) return `${b} B`;
       if (b < 1024 * 1024) return `${(b / 1024).toFixed(1)} KB`;
       return `${(b / (1024 * 1024)).toFixed(2)} MB`;
     }
 
     function getAvatarUrl(user) {
-      if (!user || !user.id) return 'https://cdn.discordapp.com/embed/avatars/0.png';
+      if (!user |
+
+| !user.id) return 'https://cdn.discordapp.com/embed/avatars/0.png';
       if (user.avatar) {
         return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png?size=128`;
       }
@@ -1613,18 +2029,43 @@
 
     function getDisplayName(user, member) {
       if (!user) return 'Unknown User';
-      return (member && member.nick) || user.global_name || user.username || 'User';
+      return (member && member.nick) |
+
+| user.global_name |
+| user.username |
+| 'User';
     }
 
-    function formatMessageBody(raw) {
+    function getMemberTopRoleColor(member) {
+      if (!member?.roles?.length) return null;
+      let bestPos = -1;
+      let bestColor = null;
+      for (const rid of member.roles) {
+        const r = state.guildRoles.get(rid);
+        if (r && r.color && r.position > bestPos) {
+          bestPos = r.position;
+          bestColor = `#${r.color.toString(16).padStart(6, '0')}`;
+        }
+      }
+      return bestColor;
+    }
+
+    function formatMessageBody(raw, msgContext = null) {
       if (!raw) return '';
       const blocks = [];
+      const inlineCodes = [];
       const linkTokens = [];
 
       let text = String(raw).replace(/```([a-zA-Z0-9_-]*\n)?([\s\S]*?)```/g, (_, _lang, code) => {
         const idx = blocks.length;
         blocks.push(`<pre class="code-block"><code>${escapeHtml(code.replace(/^\n/, ''))}</code></pre>`);
         return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      text = text.replace(/`([^`\n]+)`/g, (_, code) => {
+        const idx = inlineCodes.length;
+        inlineCodes.push(`<code class="inline-code">${escapeHtml(code)}</code>`);
+        return `@@INLINECODE_${idx}@@`;
       });
 
       text = text.replace(/https?:\/\/[^\s<>()]+/g, (rawUrl) => {
@@ -1635,14 +2076,32 @@
         return `@@LINK_${idx}@@`;
       });
 
+      const mentionedMap = new Map();
+      (msgContext?.mentions || []).forEach((u) => {
+        if (u?.id) mentionedMap.set(u.id, getDisplayName(u));
+      });
+
       text = escapeHtml(text)
-        .replace(/&lt;@!?(\d+)&gt;/g, '<span class="msg-mention">@user:$1</span>')
-        .replace(/&lt;@&amp;(\d+)&gt;/g, '<span class="msg-mention">@role:$1</span>')
+        .replace(/&lt;(a?):([a-zA-Z0-9_]{1,32}):(\d+)&gt;/g, (_, anim, name, id) => {
+          const ext = anim ? 'gif' : 'webp';
+          return `<img src="https://cdn.discordapp.com/emojis/${id}.${ext}?size=64" alt=":${escapeHtml(name)}:" title=":${escapeHtml(name)}:" class="custom-emoji-inline" />`;
+        })
+        .replace(/&lt;@!?(\d+)&gt;/g, (_, uid) => {
+          const mem = state.guildMembers.get(uid);
+          const label = mentionedMap.get(uid) || (mem ? getDisplayName(mem.user, mem) : `user:${uid}`);
+          return `<span class="msg-mention" title="User ID: ${uid}">@${escapeHtml(label)}</span>`;
+        })
+        .replace(/&lt;@&amp;(\d+)&gt;/g, (_, rid) => {
+          const role = state.guildRoles.get(rid);
+          const hex = role?.color ? `#${role.color.toString(16).padStart(6, '0')}` : '';
+          const styleAttr = hex ? `style="color:${hex};border-color:${hex}55;background:${hex}22"` : '';
+          return `<span class="msg-mention" ${styleAttr}>@${escapeHtml(role ? role.name : `role:${rid}`)}</span>`;
+        })
         .replace(/&lt;#(\d+)&gt;/g, (_, cid) => {
           const found = state.allGuildChannels.find((c) => c.id === cid);
           return `<span class="msg-mention">#${escapeHtml(found ? found.name : cid)}</span>`;
         })
-        .replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>')
+        .replace(/(^|\s)(@everyone|@here)\b/g, '$1<span class="msg-mention-everyone">$2</span>')
         .replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
         .replace(/\*([^*\n]+)\*/g, '<em>$1</em>')
         .replace(/~~([^~\n]+)~~/g, '<del class="opacity-70">$1</del>')
@@ -1651,6 +2110,9 @@
 
       linkTokens.forEach((htmlLink, i) => {
         text = text.replace(`@@LINK_${i}@@`, htmlLink);
+      });
+      inlineCodes.forEach((htmlCode, i) => {
+        text = text.replace(`@@INLINECODE_${i}@@`, htmlCode);
       });
       blocks.forEach((htmlBlock, i) => {
         text = text.replace(`@@CODEBLOCK_${i}@@`, htmlBlock);
@@ -1833,25 +2295,60 @@
       openModal(dom.lightboxModal);
     }
 
-    function setGatewayUi(status) {
-      dom.gatewayDot.className = 'w-2 h-2 rounded-full';
-      if (status === 'connected') {
-        dom.gatewayDot.classList.add('bg-emerald-400');
-        dom.gatewayLabel.textContent = 'Invisible';
-        dom.botStatusLabel.textContent = 'Stealth Gateway Active (Invisible)';
-        dom.homeGatewayPill.textContent = 'INVISIBLE';
-        dom.homeGatewayPill.className = 'absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-950 border border-emerald-400/40 text-emerald-300 whitespace-nowrap';
-      } else if (status === 'connecting') {
-        dom.gatewayDot.classList.add('bg-amber-400', 'animate-pulse');
-        dom.gatewayLabel.textContent = 'Connecting';
-        dom.botStatusLabel.textContent = 'Connecting Stealth Gateway...';
+    function setGatewayUi(connState) {
+      const activeKey = connState === 'connected' ? state.botStatus : 'offline';
+      const meta = STATUS_META[activeKey] || STATUS_META.offline;
+
+      dom.botPresenceBadge.className = `absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-slate-950 ${meta.cls}`;
+      dom.headerStatusDot.className = `w-2.5 h-2.5 rounded-full ${connState === 'connecting' ? 'bg-amber-400 animate-pulse' : meta.cls}`;
+      dom.headerStatusText.textContent = connState === 'connected'
+        ? meta.label
+        : (connState === 'connecting' ? 'Connecting' : `Offline (${STATUS_META[state.botStatus]?.label || 'Online'})`);
+
+      dom.gatewayDot.className = `w-2.5 h-2.5 rounded-full ${connState === 'connecting' ? 'bg-amber-400 animate-pulse' : meta.cls}`;
+      dom.gatewayLabel.textContent = connState === 'connected' ? meta.label : (connState === 'connecting' ? 'Connecting' : 'Offline');
+
+      if (connState === 'connected') {
+        dom.botStatusLabel.textContent = state.customStatus || `Active (${meta.label})`;
+        dom.botStatusLabel.className = `text-[10px] font-medium truncate ${meta.textCls}`;
+        dom.homeGatewayPill.textContent = meta.label.toUpperCase();
+        dom.homeGatewayPill.className = `absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-900 border border-white/25 whitespace-nowrap ${meta.textCls}`;
+      } else if (connState === 'connecting') {
+        dom.botStatusLabel.textContent = 'Connecting Gateway...';
+        dom.botStatusLabel.className = 'text-[10px] font-medium text-amber-300 truncate';
         dom.homeGatewayPill.textContent = 'CONNECTING';
       } else {
-        dom.gatewayDot.classList.add('bg-rose-500');
-        dom.gatewayLabel.textContent = 'Offline';
-        dom.botStatusLabel.textContent = 'Gateway Idle (Disconnected)';
+        dom.botStatusLabel.textContent = `Offline (Next: ${STATUS_META[state.botStatus]?.label || 'Online'})`;
+        dom.botStatusLabel.className = 'text-[10px] font-medium text-slate-400 truncate';
         dom.homeGatewayPill.textContent = 'OFFLINE';
         dom.homeGatewayPill.className = 'absolute -bottom-1.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-slate-900 border border-white/15 text-slate-300 whitespace-nowrap';
+      }
+    }
+
+    function sendPresenceUpdate(newStatus, customText = state.customStatus) {
+      state.botStatus = newStatus;
+      state.customStatus = customText;
+      localStorage.setItem(STORAGE_KEYS.botStatus, newStatus);
+      localStorage.setItem(STORAGE_KEYS.customStatus, customText);
+
+      if (state.ws && state.ws.readyState === WebSocket.OPEN) {
+        const activities = customText
+          ? [{ name: 'Custom Status', type: 4, state: customText }]
+          : [];
+        state.ws.send(JSON.stringify({
+          op: 3,
+          d: {
+            since: newStatus === 'idle' ? Date.now() : null,
+            activities,
+            status: newStatus,
+            afk: newStatus === 'idle',
+          },
+        }));
+        setGatewayUi('connected');
+        showToast(`Status updated to ${STATUS_META[newStatus]?.label || newStatus}`, 'success');
+      } else {
+        setGatewayUi('disconnected');
+        showToast(`Saved default status: ${STATUS_META[newStatus]?.label || newStatus}`, 'info');
       }
     }
 
@@ -1901,6 +2398,10 @@
             }
           }, d.heartbeat_interval);
 
+          const activities = state.customStatus
+            ? [{ name: 'Custom Status', type: 4, state: state.customStatus }]
+            : [];
+
           ws.send(
             JSON.stringify({
               op: 2,
@@ -1913,17 +2414,17 @@
                   device: 'stealthmod-web',
                 },
                 presence: {
-                  status: 'invisible',
-                  afk: false,
-                  since: null,
-                  activities: [],
+                  status: state.botStatus || 'online',
+                  afk: state.botStatus === 'idle',
+                  since: state.botStatus === 'idle' ? Date.now() : null,
+                  activities,
                 },
               },
             })
           );
           state.gatewayConnected = true;
           setGatewayUi('connected');
-          showToast('Gateway connected with status: invisible', 'success');
+          showToast(`Gateway connected as ${STATUS_META[state.botStatus]?.label || state.botStatus}`, 'success');
         } else if (op === 1) {
           if (ws.readyState === WebSocket.OPEN) {
             ws.send(JSON.stringify({ op: 1, d: state.lastSequence }));
@@ -1932,7 +2433,51 @@
           showToast('Discord requested Gateway reconnect...', 'info');
           connectStealthGateway();
         } else if (op === 0) {
-          if (t === 'MESSAGE_CREATE' && d) {
+          if (t === 'READY' && state.activeGuild && (state.intents & 2) === 2) {
+            ws.send(JSON.stringify({
+              op: 8,
+              d: { guild_id: state.activeGuild.id, query: '', limit: 0, presences: (state.intents & 256) === 256 },
+            }));
+          } else if (t === 'GUILD_CREATE' && d && d.id) {
+            if (Array.isArray(d.presences)) {
+              d.presences.forEach((p) => {
+                if (p.user?.id) state.guildPresences.set(p.user.id, { status: p.status || 'offline', activities: p.activities || [] });
+              });
+            }
+            if (state.activeGuild && d.id === state.activeGuild.id) {
+              if (Array.isArray(d.members)) {
+                d.members.forEach((m) => m.user && state.guildMembers.set(m.user.id, m));
+              }
+              if (!dom.memberDrawer.classList.contains('hidden')) renderMemberList();
+            }
+          } else if (t === 'PRESENCE_UPDATE' && d && d.user?.id) {
+            state.guildPresences.set(d.user.id, { status: d.status || 'offline', activities: d.activities || [] });
+            if (state.activeGuild && d.guild_id === state.activeGuild.id && !dom.memberDrawer.classList.contains('hidden')) {
+              renderMemberList();
+            }
+          } else if (t === 'GUILD_MEMBERS_CHUNK' && d && Array.isArray(d.members)) {
+            if (state.activeGuild && d.guild_id === state.activeGuild.id) {
+              d.members.forEach((m) => m.user && state.guildMembers.set(m.user.id, m));
+              if (Array.isArray(d.presences)) {
+                d.presences.forEach((p) => p.user?.id && state.guildPresences.set(p.user.id, p));
+              }
+              renderMemberList();
+            }
+          } else if (t === 'GUILD_MEMBER_ADD' && d && state.activeGuild?.id === d.guild_id && d.user?.id) {
+            state.guildMembers.set(d.user.id, d);
+            if (!dom.memberDrawer.classList.contains('hidden')) renderMemberList();
+          } else if (t === 'GUILD_MEMBER_UPDATE' && d && state.activeGuild?.id === d.guild_id && d.user?.id) {
+            const prev = state.guildMembers.get(d.user.id) || {};
+            state.guildMembers.set(d.user.id, { ...prev, ...d });
+            if (!dom.memberDrawer.classList.contains('hidden')) renderMemberList();
+          } else if (t === 'GUILD_MEMBER_REMOVE' && d && state.activeGuild?.id === d.guild_id && d.user?.id) {
+            state.guildMembers.delete(d.user.id);
+            if (!dom.memberDrawer.classList.contains('hidden')) renderMemberList();
+          } else if (t === 'GUILD_EMOJIS_UPDATE' && d && state.activeGuild?.id === d.guild_id) {
+            state.guildEmojis = d.emojis || [];
+          } else if (t === 'GUILD_STICKERS_UPDATE' && d && state.activeGuild?.id === d.guild_id) {
+            state.guildStickers = d.stickers || [];
+          } else if (t === 'MESSAGE_CREATE' && d) {
             handleRealtimeMessageCreate(d);
           } else if (t === 'MESSAGE_UPDATE' && d) {
             handleRealtimeMessageUpdate(d);
@@ -1952,7 +2497,7 @@
       ws.onclose = (ev) => {
         if (state.ws === ws) {
           if (ev && ev.code === 4014) {
-            showToast('Disallowed intent (4014): Enable Server Members & Message Content intents in Discord Developer Portal.', 'error');
+            showToast('Disallowed intent (4014): Enable Presence, Server Members & Message Content intents in Discord Developer Portal (or use 37379).', 'error');
           }
           disconnectGateway();
         }
@@ -1990,7 +2535,9 @@
       const idx = state.messages.findIndex((m) => m.id === partial.id);
       if (idx === -1) return;
       state.messages[idx] = { ...state.messages[idx], ...partial };
-      renderMessages(false);
+      if (state.editingMessageId !== partial.id) {
+        renderMessages(false);
+      }
     }
 
     function handleRealtimeMessageDelete(d) {
@@ -2020,6 +2567,8 @@
       state.activeChannel = null;
       state.activeDm = null;
       closeSearchPanel();
+      dom.memberDrawer.classList.add('hidden');
+      dom.memberDrawer.classList.remove('flex');
       setActiveRailButton();
       renderGuilds();
 
@@ -2219,6 +2768,8 @@
       state.unreadDmCount = 0;
       updateDmBadge();
       closeSearchPanel();
+      dom.memberDrawer.classList.add('hidden');
+      dom.memberDrawer.classList.remove('flex');
       setActiveRailButton();
       renderGuilds();
       renderDmSidebar();
@@ -2310,6 +2861,8 @@
       updateDmBadge();
       clearReplyContext();
       closeSearchPanel();
+      dom.memberDrawer.classList.add('hidden');
+      dom.memberDrawer.classList.remove('flex');
       setActiveRailButton();
       renderGuilds();
       renderDmSidebar();
@@ -2522,6 +3075,7 @@
         { label: 'Timeout', ok: hasPerm(PERMS.MODERATE_MEMBERS) },
         { label: 'Kick', ok: hasPerm(PERMS.KICK_MEMBERS) },
         { label: 'Ban', ok: hasPerm(PERMS.BAN_MEMBERS) },
+        { label: 'Roles', ok: hasPerm(PERMS.MANAGE_ROLES) },
       ];
 
       dom.guildPermsStrip.innerHTML = '';
@@ -2537,14 +3091,89 @@
       });
 
       const modCount = checks.filter((c) => c.ok).length;
-      dom.botPermSummary.textContent = `${modCount}/5 MOD`;
+      dom.botPermSummary.textContent = `${modCount}/${checks.length} MOD`;
     }
 
     function updateComposerPermissionState(canSend, placeholderText) {
       dom.messageInput.disabled = !canSend;
       dom.attachBtn.disabled = !canSend;
       dom.sendBtn.disabled = !canSend;
+      dom.openEmojiPickerBtn.disabled = !canSend;
+      dom.openStickerPickerBtn.disabled = !canSend;
+      dom.openGifPickerBtn.disabled = !canSend;
       dom.messageInput.placeholder = placeholderText;
+    }
+
+    async function loadGuildExtras(guildId) {
+      state.guildMembers.clear();
+      try {
+        const [members, emojis, stickers] = await Promise.all([
+          apiFetch(`/guilds/${guildId}/members?limit=1000`).catch(() => []),
+          apiFetch(`/guilds/${guildId}/emojis`).catch(() => []),
+          apiFetch(`/guilds/${guildId}/stickers`).catch(() => []),
+        ]);
+        (Array.isArray(members) ? members : []).forEach((m) => m.user && state.guildMembers.set(m.user.id, m));
+        state.guildEmojis = Array.isArray(emojis) ? emojis : [];
+        state.guildStickers = Array.isArray(stickers) ? stickers : [];
+        if (state.ws && state.ws.readyState === WebSocket.OPEN && (state.intents & 2) === 2) {
+          state.ws.send(JSON.stringify({
+            op: 8,
+            d: { guild_id: guildId, query: '', limit: 0, presences: (state.intents & 256) === 256 },
+          }));
+        }
+        renderMemberList();
+      } catch (_) {}
+    }
+
+    function renderMemberList() {
+      dom.memberList.innerHTML = '';
+      if (state.viewMode !== 'guild' || !state.activeGuild) {
+        dom.memberCountLabel.textContent = 'Server only';
+        dom.memberList.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">Open a server channel to view members.</p>';
+        return;
+      }
+
+      const q = (dom.memberSearchInput.value || '').trim().toLowerCase();
+      const order = { online: 0, idle: 1, dnd: 2, invisible: 3, offline: 4 };
+      const list = Array.from(state.guildMembers.values()).filter((m) => {
+        if (!q) return true;
+        const name = getDisplayName(m.user, m).toLowerCase();
+        return name.includes(q) || (m.user?.username || '').toLowerCase().includes(q) || m.user?.id === q;
+      });
+
+      list.sort((a, b) => {
+        const sa = state.guildPresences.get(a.user.id)?.status || 'offline';
+        const sb = state.guildPresences.get(b.user.id)?.status || 'offline';
+        if (order[sa] !== order[sb]) return order[sa] - order[sb];
+        return getDisplayName(a.user, a).localeCompare(getDisplayName(b.user, b));
+      });
+
+      dom.memberCountLabel.textContent = `${list.length} member(s)`;
+      if (!list.length) {
+        dom.memberList.innerHTML = '<p class="text-xs text-slate-400 text-center py-6 px-2">No members loaded. Enable Server Members &amp; Presence intents in the Discord Developer Portal.</p>';
+        return;
+      }
+
+      list.slice(0, 200).forEach((m) => {
+        const st = state.guildPresences.get(m.user.id)?.status || 'offline';
+        const meta = STATUS_META[st] || STATUS_META.offline;
+        const color = getMemberTopRoleColor(m);
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'w-full px-2 py-1.5 rounded-xl hover:bg-white/10 flex items-center gap-2.5 text-left transition';
+        row.innerHTML = `
+          <div class="relative shrink-0">
+            <img src="${escapeHtml(getAvatarUrl(m.user))}" alt="" class="w-8 h-8 rounded-full object-cover border border-white/15 bg-slate-800" />
+            <span title="${escapeHtml(meta.label)}" class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-slate-950 ${meta.cls}"></span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-bold truncate" style="color:${color || '#f1f5f9'}">${escapeHtml(getDisplayName(m.user, m))}</p>
+            <p class="text-[10px] text-slate-400 truncate">${escapeHtml(m.user.username)}${m.user.bot ? ' • BOT' : ''} • ${escapeHtml(meta.label)}</p>
+          </div>
+        `;
+        row.addEventListener('click', () => openRolesModal(m));
+        dom.memberList.appendChild(row);
+      });
     }
 
     async function selectGuild(guild) {
@@ -2594,6 +3223,7 @@
 
         state.channels = textChannels;
         renderChannels();
+        loadGuildExtras(guild.id);
 
         if (textChannels.length > 0) {
           await selectChannel(textChannels[0]);
@@ -2696,7 +3326,7 @@
       const canSend = hasPerm(PERMS.SEND_MESSAGES, true);
       updateComposerPermissionState(
         canSend,
-        canSend ? `Message #${channel.name} or drop files...` : `Missing Send Messages permission in #${channel.name}`
+        canSend ? `Message #${channel.name} (Enter = newline, Ctrl+Enter = send)...` : `Missing Send Messages permission in #${channel.name}`
       );
 
       lucide.createIcons();
@@ -2717,9 +3347,9 @@
             <p class="font-mono text-[11px] text-slate-400">ID: ${escapeHtml(state.botUser?.id || 'N/A')}</p>
           </div>
           <div class="p-3.5 rounded-2xl bg-black/30 border border-white/10 space-y-1.5">
-            <p class="font-bold text-white">Privacy &amp; Proxy</p>
+            <p class="font-bold text-white">Proxy &amp; Presence</p>
             <p class="text-slate-300">REST calls route via: <span class="font-mono text-sky-300 break-all">${escapeHtml(state.proxyUrl || 'Direct Discord API')}</span></p>
-            <p class="text-slate-400">Gateway connects with presence <span class="font-mono text-emerald-300">invisible</span>.</p>
+            <p class="text-slate-400">Current configured status: <span class="font-mono text-emerald-300">${escapeHtml(STATUS_META[state.botStatus]?.label || state.botStatus)}</span>.</p>
           </div>
         `;
       } else if (state.viewMode === 'dm' && state.activeDm) {
@@ -2794,6 +3424,7 @@
       if (!channelId) return;
       state.messages = [];
       state.hasMoreHistory = true;
+      state.editingMessageId = null;
       dom.loadHistoryWrap.classList.add('hidden');
       dom.messageFeed.innerHTML = `
         <div class="h-full flex items-center justify-center text-xs text-slate-400">
@@ -3070,7 +3701,7 @@
       if (msg.content) {
         const textDiv = document.createElement('div');
         textDiv.className = 'msg-content text-xs sm:text-sm text-slate-200 break-words leading-relaxed';
-        textDiv.innerHTML = formatMessageBody(msg.content);
+        textDiv.innerHTML = formatMessageBody(msg.content, msg);
         if (msg.edited_timestamp) {
           const ed = document.createElement('span');
           ed.className = 'ml-1.5 text-[10px] font-mono text-slate-500';
@@ -3090,12 +3721,34 @@
         });
       }
 
-      if (!msg.content && !(msg.attachments?.length) && !(msg.embeds?.length)) {
+      if (Array.isArray(msg.sticker_items) && msg.sticker_items.length > 0) {
+        const stickerWrap = document.createElement('div');
+        stickerWrap.className = 'mt-1.5 flex flex-wrap gap-2';
+        msg.sticker_items.forEach((st) => {
+          if (st.format_type === 3) {
+            const badge = document.createElement('span');
+            badge.className = 'px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs text-slate-200';
+            badge.textContent = `[Lottie Sticker: ${st.name}]`;
+            stickerWrap.appendChild(badge);
+          } else {
+            const ext = st.format_type === 4 ? 'gif' : 'png';
+            const base = st.format_type === 4 ? 'https://media.discordapp.net' : 'https://cdn.discordapp.com';
+            const img = document.createElement('img');
+            img.src = `${base}/stickers/${st.id}.${ext}?size=160`;
+            img.alt = st.name;
+            img.title = st.name;
+            img.loading = 'lazy';
+            img.className = 'w-28 h-28 object-contain rounded-xl';
+            stickerWrap.appendChild(img);
+          }
+        });
+        contentCol.appendChild(stickerWrap);
+      }
+
+      if (!msg.content && !(msg.attachments?.length) && !(msg.embeds?.length) && !(msg.sticker_items?.length)) {
         const placeholder = document.createElement('p');
         placeholder.className = 'text-xs italic text-slate-500';
-        placeholder.textContent = msg.sticker_items?.length
-          ? `[Sticker: ${msg.sticker_items.map((s) => s.name).join(', ')}]`
-          : '[Empty or unsupported message payload]';
+        placeholder.textContent = '[Empty or unsupported message payload]';
         contentCol.appendChild(placeholder);
       }
 
@@ -3157,6 +3810,12 @@
         const card = document.createElement('article');
         card.className = 'glass-card rounded-2xl p-3 sm:p-3.5 space-y-1 animate-popIn';
 
+        const isBotMentioned = head.mention_everyone ||
+          (state.botUser && (head.mentions || []).some((u) => u.id === state.botUser.id));
+        if (isBotMentioned) {
+          card.classList.add('msg-card-mentioned');
+        }
+
         if (head.referenced_message) {
           const ref = head.referenced_message;
           const refAuthor = ref.author ? getDisplayName(ref.author) : 'Unknown';
@@ -3176,10 +3835,14 @@
         headerFlex.className = 'flex items-start gap-3';
 
         const author = head.author || { id: '0', username: 'Unknown User' };
-        const displayName = getDisplayName(author, head.member);
+        const resolvedMember = head.member || (author.id ? state.guildMembers.get(author.id) : null);
+        const displayName = getDisplayName(author, resolvedMember);
         const timestamp = head.timestamp
           ? new Date(head.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
           : '';
+
+        const avatarWrap = document.createElement('div');
+        avatarWrap.className = 'relative shrink-0 mt-0.5';
 
         const avatar = document.createElement('img');
         avatar.src = getAvatarUrl(author);
@@ -3187,7 +3850,19 @@
         avatar.onerror = () => {
           avatar.src = 'https://placehold.co/80x80/1e293b/f8fafc?text=U';
         };
-        avatar.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border border-white/15 shrink-0 mt-0.5 bg-slate-800';
+        avatar.className = 'w-9 h-9 sm:w-10 sm:h-10 rounded-full object-cover border border-white/15 bg-slate-800';
+        avatarWrap.appendChild(avatar);
+
+        const userStatus = state.botUser && author.id === state.botUser.id
+          ? (state.gatewayConnected ? state.botStatus : 'offline')
+          : state.guildPresences.get(author.id)?.status;
+        if (userStatus) {
+          const stMeta = STATUS_META[userStatus] || STATUS_META.offline;
+          const stDot = document.createElement('span');
+          stDot.title = stMeta.label;
+          stDot.className = `absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-slate-950 ${stMeta.cls}`;
+          avatarWrap.appendChild(stDot);
+        }
 
         const rightCol = document.createElement('div');
         rightCol.className = 'flex-1 min-w-0 space-y-0.5';
@@ -3198,6 +3873,8 @@
         const nameSpan = document.createElement('span');
         nameSpan.className = 'text-xs sm:text-sm font-bold text-white truncate';
         nameSpan.textContent = displayName;
+        const roleHex = getMemberTopRoleColor(resolvedMember);
+        if (roleHex) nameSpan.style.color = roleHex;
         metaLine.appendChild(nameSpan);
 
         if (author.bot) {
@@ -3225,7 +3902,7 @@
           rightCol.appendChild(buildSingleMessageBody(m, idx === 0));
         });
 
-        headerFlex.appendChild(avatar);
+        headerFlex.appendChild(avatarWrap);
         headerFlex.appendChild(rightCol);
         card.appendChild(headerFlex);
         frag.appendChild(card);
@@ -3405,7 +4082,7 @@
       const author = msg.author || {};
       const inDm = state.viewMode === 'dm';
 
-      let memberData = msg.member || null;
+      let memberData = msg.member || (author.id ? state.guildMembers.get(author.id) : null) || null;
       if (!inDm && !memberData && state.activeGuild && author.id) {
         memberData = await apiFetch(`/guilds/${state.activeGuild.id}/members/${author.id}`).catch(() => null);
       }
@@ -3418,6 +4095,8 @@
       const canKick = !inDm && hier.allowed && hasPerm(PERMS.KICK_MEMBERS);
       const canBan = !inDm && hier.allowed && hasPerm(PERMS.BAN_MEMBERS);
 
+      dom.actionEditMsgBtn.disabled = !isSelf;
+      dom.actionRolesBtn.disabled = inDm || !hasPerm(PERMS.MANAGE_ROLES);
       dom.actionDmUserBtn.disabled = !author.id || isSelf || Boolean(author.bot);
       dom.actionDeleteMsgBtn.disabled = !canDel;
       dom.actionTimeoutBtn.disabled = !canTimeout;
@@ -3428,7 +4107,7 @@
       const rect = anchorEl.getBoundingClientRect();
       const menuRect = dom.messageActionMenu.getBoundingClientRect();
       const menuW = menuRect.width || 224;
-      const menuH = menuRect.height || 290;
+      const menuH = menuRect.height || 360;
 
       let left = rect.right - menuW;
       if (left < 10) left = 10;
@@ -3445,6 +4124,127 @@
 
     function hideMessageActionMenu() {
       dom.messageActionMenu.classList.add('hidden');
+    }
+
+    function openRolesModal(member) {
+      if (!member?.user || !state.activeGuild) return;
+      state.rolesTargetMember = member;
+      dom.rolesModalTitle.textContent = getDisplayName(member.user, member);
+      dom.rolesModalSubtitle.textContent = `@${member.user.username} • ID: ${member.user.id}`;
+      dom.rolesModalList.innerHTML = '';
+
+      const canManage = hasPerm(PERMS.MANAGE_ROLES);
+      const roles = Array.from(state.guildRoles.values())
+        .filter((r) => r.id !== state.activeGuild.id)
+        .sort((a, b) => b.position - a.position);
+
+      if (!roles.length) {
+        dom.rolesModalList.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">No custom roles found in this server.</p>';
+      }
+
+      roles.forEach((role) => {
+        const assigned = (member.roles || []).includes(role.id);
+        const editable = canManage && !role.managed && (state.activeGuild.owner || role.position < state.botTopRolePos);
+        const hex = role.color ? `#${role.color.toString(16).padStart(6, '0')}` : '#94a3b8';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = !editable;
+        btn.className = `w-full px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-xs font-semibold transition ${
+          assigned ? 'bg-white/15 border-white/30 text-white' : 'bg-black/30 border-white/10 text-slate-300'
+        } disabled:opacity-45`;
+        btn.innerHTML = `
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background:${hex}"></span>
+            <span class="truncate">${escapeHtml(role.name)}</span>
+          </span>
+          <span class="text-[10px] font-mono shrink-0">${assigned ? '✓ Assigned' : (editable ? '+ Add' : 'Locked')}</span>
+        `;
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          try {
+            const method = assigned ? 'DELETE' : 'PUT';
+            await apiFetch(`/guilds/${state.activeGuild.id}/members/${member.user.id}/roles/${role.id}`, { method });
+            if (assigned) {
+              member.roles = (member.roles || []).filter((id) => id !== role.id);
+            } else {
+              member.roles = [...(member.roles || []), role.id];
+            }
+            state.guildMembers.set(member.user.id, member);
+            recordSessionLog('ROLE', `${assigned ? 'Removed' : 'Added'} @${role.name} on ${member.user.username}`);
+            openRolesModal(member);
+            renderMemberList();
+            renderMessages(false);
+          } catch (err) {
+            showToast(`Role update failed: ${err.message}`, 'error');
+            btn.disabled = false;
+          }
+        });
+        dom.rolesModalList.appendChild(btn);
+      });
+
+      openModal(dom.rolesModal);
+    }
+
+    function startInlineMessageEdit(msg) {
+      const row = document.getElementById(`msg-${msg.id}`);
+      if (!row) return;
+      state.editingMessageId = msg.id;
+      const col = row.firstElementChild;
+      const originalHtml = col.innerHTML;
+      col.innerHTML = `
+        <div class="space-y-1.5">
+          <textarea class="edit-msg-box w-full rounded-xl bg-black/50 border border-sky-400/50 p-2 text-xs sm:text-sm text-white focus:outline-none" rows="2">${escapeHtml(msg.content || '')}</textarea>
+          <div class="flex items-center gap-2 text-[11px]">
+            <button type="button" class="save-edit-btn px-2.5 py-1 rounded-lg btn-accent font-bold">Save</button>
+            <button type="button" class="cancel-edit-btn px-2.5 py-1 rounded-lg bg-white/10 text-slate-300 font-semibold">Cancel</button>
+            <span class="text-[10px] text-slate-400">Ctrl+Enter to save • Esc to cancel</span>
+          </div>
+        </div>
+      `;
+      const box = col.querySelector('.edit-msg-box');
+      box.focus();
+      box.setSelectionRange(box.value.length, box.value.length);
+
+      const saveEdit = async () => {
+        const nextText = box.value.trim();
+        if (!nextText) {
+          showToast('Edited message cannot be empty.', 'warn');
+          return;
+        }
+        const chId = state.viewMode === 'dm' ? state.activeDm?.id : state.activeChannel?.id;
+        if (!chId) return;
+        try {
+          const updated = await apiFetch(`/channels/${chId}/messages/${msg.id}`, {
+            method: 'PATCH',
+            body: JSON.stringify({ content: nextText }),
+          });
+          const idx = state.messages.findIndex((m) => m.id === msg.id);
+          if (idx >= 0) state.messages[idx] = { ...state.messages[idx], ...updated };
+          state.editingMessageId = null;
+          renderMessages(false);
+          recordSessionLog('EDIT', `Edited message ${msg.id}`);
+          showToast('Message edited.', 'success');
+        } catch (err) {
+          showToast(`Edit failed: ${err.message}`, 'error');
+        }
+      };
+
+      col.querySelector('.save-edit-btn').addEventListener('click', saveEdit);
+      col.querySelector('.cancel-edit-btn').addEventListener('click', () => {
+        state.editingMessageId = null;
+        col.innerHTML = originalHtml;
+      });
+      box.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Escape') {
+          ev.stopPropagation();
+          col.querySelector('.cancel-edit-btn').click();
+        }
+        if (ev.key === 'Enter' && (ev.ctrlKey || ev.metaKey)) {
+          ev.preventDefault();
+          saveEdit();
+        }
+      });
     }
 
     function openModModalForAction(actionType) {
@@ -3551,6 +4351,197 @@
       dom.replyBar.classList.add('hidden');
     }
 
+    function insertAtCursor(text) {
+      const el = dom.messageInput;
+      const start = el.selectionStart ?? el.value.length;
+      const end = el.selectionEnd ?? el.value.length;
+      el.value = el.value.slice(0, start) + text + el.value.slice(end);
+      el.selectionStart = el.selectionEnd = start + text.length;
+      el.dispatchEvent(new Event('input'));
+      el.focus();
+    }
+
+    async function renderMediaPicker() {
+      const q = (dom.mediaPickerSearch.value || '').trim().toLowerCase();
+      const body = dom.mediaPickerBody;
+      body.innerHTML = '';
+
+      document.querySelectorAll('.picker-tab-btn').forEach((b) => {
+        const active = b.dataset.pickerTab === state.activePickerTab;
+        b.className = `picker-tab-btn px-2.5 py-1 rounded-lg text-xs font-bold ${active ? 'btn-accent' : 'text-slate-300 hover:bg-white/10'}`;
+      });
+
+      if (state.activePickerTab === 'emojis') {
+        dom.mediaPickerSearch.placeholder = 'Search server emojis...';
+        body.className = 'max-h-64 overflow-y-auto grid grid-cols-6 gap-1.5';
+        const standards = ['👍','❤️','😂','🔥','👀','✅','❌','⚠️','🛡️','🔨','🎉','💀'];
+        if (!q) {
+          standards.forEach((em) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'p-1.5 rounded-lg hover:bg-white/10 text-lg';
+            btn.textContent = em;
+            btn.addEventListener('click', () => insertAtCursor(em));
+            body.appendChild(btn);
+          });
+        }
+        state.guildEmojis
+          .filter((e) => !q || e.name.toLowerCase().includes(q))
+          .forEach((e) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.title = `:${e.name}:`;
+            btn.className = 'p-1 rounded-lg hover:bg-white/10 flex items-center justify-center';
+            const ext = e.animated ? 'gif' : 'webp';
+            btn.innerHTML = `<img src="https://cdn.discordapp.com/emojis/${e.id}.${ext}?size=64" class="w-7 h-7 object-contain" alt=":${escapeHtml(e.name)}:" />`;
+            btn.addEventListener('click', () => insertAtCursor(`<${e.animated ? 'a' : ''}:${e.name}:${e.id}> `));
+            body.appendChild(btn);
+          });
+      } else if (state.activePickerTab === 'stickers') {
+        dom.mediaPickerSearch.placeholder = 'Search server stickers...';
+        body.className = 'max-h-64 overflow-y-auto grid grid-cols-3 gap-2';
+        const stickers = state.guildStickers.filter((s) => !q || s.name.toLowerCase().includes(q));
+        if (!stickers.length) {
+          body.innerHTML = '<p class="col-span-3 text-xs text-slate-400 text-center py-6">No server stickers found.</p>';
+          return;
+        }
+        stickers.forEach((st) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'p-2 rounded-xl bg-black/30 hover:bg-white/10 border border-white/10 flex flex-col items-center gap-1';
+          const ext = st.format_type === 4 ? 'gif' : 'png';
+          const base = st.format_type === 4 ? 'https://media.discordapp.net' : 'https://cdn.discordapp.com';
+          btn.innerHTML = `
+            <img src="${base}/stickers/${st.id}.${ext}?size=128" class="w-14 h-14 object-contain" alt="${escapeHtml(st.name)}" />
+            <span class="text-[10px] text-slate-300 truncate w-full text-center">${escapeHtml(st.name)}</span>
+          `;
+          btn.addEventListener('click', async () => {
+            const chId = state.viewMode === 'dm' ? state.activeDm?.id : state.activeChannel?.id;
+            if (!chId) return;
+            try {
+              const payload = { sticker_ids: [st.id] };
+              if (state.replyingToMessage) {
+                payload.message_reference = { message_id: state.replyingToMessage.id, fail_if_not_exists: false };
+                payload.allowed_mentions = { replied_user: Boolean(dom.replyPingToggle?.checked) };
+              }
+              const created = await apiFetch(`/channels/${chId}/messages`, {
+                method: 'POST',
+                body: JSON.stringify(payload),
+              });
+              dom.mediaPickerPopover.classList.add('hidden');
+              clearReplyContext();
+              if (created && !state.messages.some((m) => m.id === created.id)) {
+                state.messages.push(created);
+                renderMessages(true);
+              }
+            } catch (err) {
+              showToast(`Sticker send failed: ${err.message}`, 'error');
+            }
+          });
+          body.appendChild(btn);
+        });
+      } else if (state.activePickerTab === 'gifs') {
+        dom.mediaPickerSearch.placeholder = 'Search GIPHY or paste direct .gif URL...';
+        body.className = 'max-h-64 overflow-y-auto grid grid-cols-2 gap-2';
+
+        const rawSearch = (dom.mediaPickerSearch.value || '').trim();
+        const directGifUrl = safeUrl(rawSearch);
+        if (directGifUrl) {
+          const directBtn = document.createElement('button');
+          directBtn.type = 'button';
+          directBtn.className = 'col-span-2 p-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 text-xs font-bold text-sky-300 truncate';
+          directBtn.textContent = `Insert GIF URL: ${directGifUrl}`;
+          directBtn.addEventListener('click', () => {
+            dom.mediaPickerPopover.classList.add('hidden');
+            insertAtCursor((dom.messageInput.value && !dom.messageInput.value.endsWith(' ') ? ' ' : '') + directGifUrl);
+          });
+          body.appendChild(directBtn);
+        }
+
+        if (!state.giphyKey) {
+          const hint = document.createElement('p');
+          hint.className = 'col-span-2 text-xs text-slate-400 text-center py-4 px-2';
+          hint.textContent = 'Add a GIPHY API Key in Settings to search GIFs, or paste any direct .gif URL above.';
+          body.appendChild(hint);
+          return;
+        }
+
+        const loading = document.createElement('p');
+        loading.className = 'col-span-2 text-xs text-slate-400 text-center py-4';
+        loading.textContent = 'Loading GIPHY GIFs...';
+        body.appendChild(loading);
+
+        try {
+          const endpoint = q && !directGifUrl
+            ? `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(state.giphyKey)}&q=${encodeURIComponent(q)}&limit=16&rating=pg-13`
+            : `https://api.giphy.com/v1/gifs/trending?api_key=${encodeURIComponent(state.giphyKey)}&limit=16&rating=pg-13`;
+          const res = await fetch(endpoint);
+          const json = await res.json();
+          loading.remove();
+          const items = json.data || [];
+          if (!items.length) {
+            const empty = document.createElement('p');
+            empty.className = 'col-span-2 text-xs text-slate-400 text-center py-4';
+            empty.textContent = 'No GIFs returned.';
+            body.appendChild(empty);
+            return;
+          }
+          items.forEach((g) => {
+            const preview = safeUrl(g.images?.fixed_width_small?.url || g.images?.fixed_width?.url);
+            const gifUrl = safeUrl(g.images?.original?.url || g.url);
+            if (!preview || !gifUrl) return;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'rounded-xl overflow-hidden border border-white/10 hover:border-white/40 bg-black/40';
+            btn.innerHTML = `<img src="${escapeHtml(preview)}" alt="${escapeHtml(g.title || 'GIF')}" class="w-full h-24 object-cover" loading="lazy" />`;
+            btn.addEventListener('click', () => {
+              dom.mediaPickerPopover.classList.add('hidden');
+              insertAtCursor((dom.messageInput.value && !dom.messageInput.value.endsWith(' ') ? ' ' : '') + gifUrl);
+            });
+            body.appendChild(btn);
+          });
+        } catch (err) {
+          loading.className = 'col-span-2 text-xs text-rose-300 text-center py-4';
+          loading.textContent = `GIPHY error: ${err.message}`;
+        }
+      }
+    }
+
+    function fileToEmojiDataUri(file) {
+      return new Promise((resolve, reject) => {
+        const isAllowedRaw = (file.type === 'image/gif' || file.type === 'image/png' || file.type === 'image/jpeg') && file.size <= 256 * 1024;
+        if (isAllowedRaw && file.type === 'image/gif') {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          return reader.readAsDataURL(file);
+        }
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          const needsResize = img.width > 128 || img.height > 128 || !isAllowedRaw;
+          if (!needsResize) {
+            URL.revokeObjectURL(url);
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            return reader.readAsDataURL(file);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = 128;
+          canvas.height = 128;
+          canvas.getContext('2d').drawImage(img, 0, 0, 128, 128);
+          URL.revokeObjectURL(url);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = (e) => {
+          URL.revokeObjectURL(url);
+          reject(e);
+        };
+        img.src = url;
+      });
+    }
+
     function addPendingFiles(fileList) {
       const incoming = Array.from(fileList || []);
       if (!incoming.length) return;
@@ -3642,12 +4633,26 @@
         return;
       }
 
-      const payload = { content: content || '' };
+      if (content.length > 2000) {
+        showToast('Message exceeds Discord’s 2000-character limit.', 'warn');
+        return;
+      }
+
+      const payload = {
+        content: content || '',
+        allowed_mentions: {
+          parse: (state.viewMode === 'dm' || hasPerm(PERMS.MENTION_EVERYONE, true))
+            ? ['users', 'roles', 'everyone']
+            : ['users', 'roles'],
+        },
+      };
+
       if (state.replyingToMessage) {
         payload.message_reference = {
           message_id: state.replyingToMessage.id,
           fail_if_not_exists: false,
         };
+        payload.allowed_mentions.replied_user = Boolean(dom.replyPingToggle?.checked);
       }
 
       dom.sendBtn.disabled = true;
@@ -3672,6 +4677,10 @@
         }
 
         dom.messageInput.value = '';
+        dom.messageInput.style.height = 'auto';
+        dom.charCountLabel.textContent = '0/2000';
+        dom.charCountLabel.className = 'hidden sm:inline text-[10px] font-mono text-slate-500 pb-2.5 shrink-0';
+        dom.mentionAutocomplete.classList.add('hidden');
         clearPendingFiles();
         clearReplyContext();
 
@@ -3695,6 +4704,8 @@
       dom.tokenInput.value = state.token;
       dom.proxyUrlInput.value = state.proxyUrl;
       dom.intentsInput.value = String(state.intents);
+      dom.giphyKeyInput.value = state.giphyKey;
+      dom.enterNewlineToggle.checked = state.enterNewline;
       dom.primaryColorPicker.value = state.primaryColor;
       dom.secondaryColorPicker.value = state.secondaryColor;
       applyTheme();
@@ -3705,16 +4716,24 @@
       state.token = dom.tokenInput.value.trim();
       state.proxyUrl = dom.proxyUrlInput.value.trim();
       const parsedIntents = parseInt(dom.intentsInput.value, 10);
-      state.intents = Number.isNaN(parsedIntents) ? 41473 : parsedIntents;
+      state.intents = Number.isNaN(parsedIntents) ? 37635 : parsedIntents;
+      state.giphyKey = dom.giphyKeyInput.value.trim();
+      state.enterNewline = Boolean(dom.enterNewlineToggle.checked);
       state.primaryColor = dom.primaryColorPicker.value;
       state.secondaryColor = dom.secondaryColorPicker.value;
 
       localStorage.setItem(STORAGE_KEYS.token, state.token);
       localStorage.setItem(STORAGE_KEYS.proxyUrl, state.proxyUrl);
       localStorage.setItem(STORAGE_KEYS.intents, String(state.intents));
+      localStorage.setItem(STORAGE_KEYS.giphyKey, state.giphyKey);
+      localStorage.setItem(STORAGE_KEYS.enterNewline, String(state.enterNewline));
       localStorage.setItem(STORAGE_KEYS.themePreset, state.themePreset);
       localStorage.setItem(STORAGE_KEYS.primaryColor, state.primaryColor);
       localStorage.setItem(STORAGE_KEYS.secondaryColor, state.secondaryColor);
+
+      dom.messageInput.placeholder = state.enterNewline
+        ? 'Message (Enter = line break, Ctrl+Enter = send)...'
+        : 'Message (Enter = send, Shift+Enter = line break)...';
 
       applyTheme();
       refreshSetupBanner();
@@ -3733,7 +4752,11 @@
       Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
       state.token = '';
       state.proxyUrl = '';
-      state.intents = 41473;
+      state.intents = 37635;
+      state.botStatus = 'online';
+      state.customStatus = '';
+      state.giphyKey = '';
+      state.enterNewline = true;
       state.themePreset = 'cyberpunk';
       state.primaryColor = '#00f0ff';
       state.secondaryColor = '#ff007a';
@@ -3744,7 +4767,9 @@
       refreshSetupBanner();
       dom.tokenInput.value = '';
       dom.proxyUrlInput.value = '';
-      dom.intentsInput.value = '41473';
+      dom.intentsInput.value = '37635';
+      dom.giphyKeyInput.value = '';
+      dom.enterNewlineToggle.checked = true;
       switchToHomeView();
       showToast('Cleared local browser settings and cached DMs.', 'info');
     }
@@ -3773,7 +4798,10 @@
         dom.tokenInput.type = dom.tokenInput.type === 'password' ? 'text' : 'password';
       });
       dom.presetIntentsBtn.addEventListener('click', () => {
-        dom.intentsInput.value = '41473';
+        dom.intentsInput.value = '37635';
+      });
+      dom.presetIntentsNoPresencesBtn.addEventListener('click', () => {
+        dom.intentsInput.value = '37379';
       });
 
       document.querySelectorAll('.theme-preset-btn').forEach((btn) => {
@@ -3802,7 +4830,7 @@
       const toggleGateway = () => {
         if (state.gatewayConnected || state.ws) {
           disconnectGateway();
-          showToast('Disconnected Stealth Gateway.', 'info');
+          showToast('Disconnected Gateway.', 'info');
         } else {
           connectStealthGateway();
         }
@@ -3828,6 +4856,52 @@
       dom.clearSessionLogBtn.addEventListener('click', () => {
         state.sessionLogs = [];
         renderHomeTelemetry();
+      });
+
+      dom.toggleMembersBtn.addEventListener('click', () => {
+        const willOpen = dom.memberDrawer.classList.contains('hidden');
+        dom.memberDrawer.classList.toggle('hidden', !willOpen);
+        dom.memberDrawer.classList.toggle('flex', willOpen);
+        if (willOpen) renderMemberList();
+      });
+      dom.closeMembersBtn.addEventListener('click', () => {
+        dom.memberDrawer.classList.add('hidden');
+        dom.memberDrawer.classList.remove('flex');
+      });
+      dom.refreshMembersBtn.addEventListener('click', () => {
+        if (state.activeGuild) loadGuildExtras(state.activeGuild.id);
+      });
+      dom.memberSearchInput.addEventListener('input', renderMemberList);
+
+      const toggleStatusMenu = (anchor) => {
+        const hidden = dom.statusMenu.classList.contains('hidden');
+        if (!hidden) return dom.statusMenu.classList.add('hidden');
+        dom.customStatusQuickInput.value = state.customStatus;
+        dom.statusMenu.classList.remove('hidden');
+        const r = anchor.getBoundingClientRect();
+        dom.statusMenu.style.left = `${Math.min(Math.max(10, r.left), window.innerWidth - 250)}px`;
+        dom.statusMenu.style.top = `${r.top > window.innerHeight / 2 ? r.top - 225 : r.bottom + 8}px`;
+      };
+      dom.botStatusTriggerBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleStatusMenu(dom.botStatusTriggerBtn);
+      });
+      dom.stealthBadge.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleStatusMenu(dom.stealthBadge);
+      });
+      document.querySelectorAll('.status-choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          dom.statusMenu.classList.add('hidden');
+          sendPresenceUpdate(btn.dataset.statusVal, state.customStatus);
+        });
+      });
+      dom.customStatusQuickInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          dom.statusMenu.classList.add('hidden');
+          sendPresenceUpdate(state.botStatus, dom.customStatusQuickInput.value.trim());
+        }
       });
 
       dom.channelInfoBtn.addEventListener('click', openInfoModal);
@@ -3859,6 +4933,197 @@
       dom.clearAllAttachmentsBtn.addEventListener('click', clearPendingFiles);
       dom.clearReplyBtn.addEventListener('click', clearReplyContext);
       dom.composerForm.addEventListener('submit', handleSendMessage);
+
+      dom.messageInput.addEventListener('input', () => {
+        dom.messageInput.style.height = 'auto';
+        dom.messageInput.style.height = `${Math.min(dom.messageInput.scrollHeight, 140)}px`;
+        const len = dom.messageInput.value.length;
+        dom.charCountLabel.textContent = `${len}/2000`;
+        dom.charCountLabel.className = `hidden sm:inline text-[10px] font-mono pb-2.5 shrink-0 ${
+          len > 2000 ? 'text-rose-400 font-bold' : (len > 1800 ? 'text-amber-300' : 'text-slate-500')
+        }`;
+
+        const cursor = dom.messageInput.selectionStart || 0;
+        const match = dom.messageInput.value.slice(0, cursor).match(/(?:^|\s)@([A-Za-z0-9_]*)$/);
+        if (!match || state.viewMode !== 'guild') {
+          dom.mentionAutocomplete.classList.add('hidden');
+          return;
+        }
+        const term = match[1].toLowerCase();
+        const items = [];
+        if ('everyone'.startsWith(term) && hasPerm(PERMS.MENTION_EVERYONE, true)) {
+          items.push({ label: '@everyone — Notify all members', insert: '@everyone ' });
+        }
+        if ('here'.startsWith(term) && hasPerm(PERMS.MENTION_EVERYONE, true)) {
+          items.push({ label: '@here — Notify online members', insert: '@here ' });
+        }
+        state.guildRoles.forEach((r) => {
+          if (r.id !== state.activeGuild.id && r.name.toLowerCase().includes(term)) {
+            items.push({ label: `@${r.name} (Role)`, insert: `<@&${r.id}> ` });
+          }
+        });
+        state.guildMembers.forEach((m) => {
+          const dn = getDisplayName(m.user, m);
+          if (dn.toLowerCase().includes(term) || (m.user.username || '').toLowerCase().includes(term)) {
+            items.push({ label: `@${dn} (@${m.user.username})`, insert: `<@${m.user.id}> ` });
+          }
+        });
+
+        if (!items.length) {
+          dom.mentionAutocomplete.classList.add('hidden');
+          return;
+        }
+        dom.mentionAutocomplete.innerHTML = '';
+        items.slice(0, 12).forEach((it) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'w-full px-3 py-1.5 rounded-xl text-left text-xs text-slate-200 hover:bg-white/10 transition';
+          b.textContent = it.label;
+          b.addEventListener('click', () => {
+            const before = dom.messageInput.value.slice(0, cursor).replace(/@[A-Za-z0-9_]*$/, it.insert);
+            const after = dom.messageInput.value.slice(cursor);
+            dom.messageInput.value = before + after;
+            dom.messageInput.setSelectionRange(before.length, before.length);
+            dom.mentionAutocomplete.classList.add('hidden');
+            dom.messageInput.dispatchEvent(new Event('input'));
+            dom.messageInput.focus();
+          });
+          dom.mentionAutocomplete.appendChild(b);
+        });
+        dom.mentionAutocomplete.classList.remove('hidden');
+      });
+
+      dom.messageInput.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowUp' && !dom.messageInput.value && state.botUser) {
+          const own = [...state.messages].reverse().find((m) => m.author?.id === state.botUser.id);
+          if (own) {
+            e.preventDefault();
+            startInlineMessageEdit(own);
+          }
+        } else if (e.key === 'Enter') {
+          const ctrlSend = e.ctrlKey || e.metaKey;
+          if (state.enterNewline) {
+            if (ctrlSend) {
+              e.preventDefault();
+              dom.composerForm.requestSubmit();
+            }
+          } else if (!e.shiftKey) {
+            e.preventDefault();
+            dom.composerForm.requestSubmit();
+          }
+        }
+      });
+
+      const openPickerTab = (tab) => {
+        const same = !dom.mediaPickerPopover.classList.contains('hidden') && state.activePickerTab === tab;
+        if (same) return dom.mediaPickerPopover.classList.add('hidden');
+        state.activePickerTab = tab;
+        dom.mediaPickerSearch.value = '';
+        dom.mediaPickerPopover.classList.remove('hidden');
+        renderMediaPicker();
+      };
+      dom.openEmojiPickerBtn.addEventListener('click', (e) => { e.stopPropagation(); openPickerTab('emojis'); });
+      dom.openStickerPickerBtn.addEventListener('click', (e) => { e.stopPropagation(); openPickerTab('stickers'); });
+      dom.openGifPickerBtn.addEventListener('click', (e) => { e.stopPropagation(); openPickerTab('gifs'); });
+      dom.closeMediaPickerBtn.addEventListener('click', () => dom.mediaPickerPopover.classList.add('hidden'));
+      document.querySelectorAll('.picker-tab-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.activePickerTab = b.dataset.pickerTab;
+          dom.mediaPickerSearch.value = '';
+          renderMediaPicker();
+        });
+      });
+      let gifTimer = null;
+      dom.mediaPickerSearch.addEventListener('input', () => {
+        clearTimeout(gifTimer);
+        gifTimer = setTimeout(renderMediaPicker, state.activePickerTab === 'gifs' ? 400 : 120);
+      });
+
+      const openExpressionStudio = () => {
+        if (!state.activeGuild) return showToast('Open a server first.', 'warn');
+        dom.expressionManageList.innerHTML = '';
+        if (!state.guildEmojis.length && !state.guildStickers.length) {
+          dom.expressionManageList.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">No custom emojis or stickers in this server yet.</p>';
+        }
+        state.guildEmojis.forEach((em) => {
+          const row = document.createElement('div');
+          row.className = 'px-3 py-1.5 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between text-xs';
+          row.innerHTML = `<span class="flex items-center gap-2"><img src="https://cdn.discordapp.com/emojis/${em.id}.${em.animated ? 'gif' : 'webp'}?size=48" class="w-5 h-5" alt="" />:${escapeHtml(em.name)}:</span><button type="button" class="text-rose-300 hover:underline">Delete</button>`;
+          row.querySelector('button').addEventListener('click', async () => {
+            try {
+              await apiFetch(`/guilds/${state.activeGuild.id}/emojis/${em.id}`, { method: 'DELETE' });
+              state.guildEmojis = state.guildEmojis.filter((x) => x.id !== em.id);
+              openExpressionStudio();
+              showToast(`Deleted :${em.name}:`, 'success');
+            } catch (err) {
+              showToast(`Delete failed: ${err.message}`, 'error');
+            }
+          });
+          dom.expressionManageList.appendChild(row);
+        });
+        state.guildStickers.forEach((st) => {
+          const row = document.createElement('div');
+          row.className = 'px-3 py-1.5 rounded-xl bg-black/30 border border-white/10 flex items-center justify-between text-xs';
+          row.innerHTML = `<span class="text-slate-200 truncate">[Sticker] ${escapeHtml(st.name)}</span><button type="button" class="text-rose-300 hover:underline">Delete</button>`;
+          row.querySelector('button').addEventListener('click', async () => {
+            try {
+              await apiFetch(`/guilds/${state.activeGuild.id}/stickers/${st.id}`, { method: 'DELETE' });
+              state.guildStickers = state.guildStickers.filter((x) => x.id !== st.id);
+              openExpressionStudio();
+              showToast(`Deleted sticker "${st.name}"`, 'success');
+            } catch (err) {
+              showToast(`Delete failed: ${err.message}`, 'error');
+            }
+          });
+          dom.expressionManageList.appendChild(row);
+        });
+        openModal(dom.expressionModal);
+      };
+      dom.openEmojiStudioBtn.addEventListener('click', openExpressionStudio);
+      dom.openStickerStudioBtn.addEventListener('click', openExpressionStudio);
+      dom.closeExpressionModalBtn.addEventListener('click', () => closeModal(dom.expressionModal));
+
+      dom.uploadEmojiForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const file = dom.newEmojiFile.files[0];
+        if (!file || !state.activeGuild) return;
+        try {
+          const dataUri = await fileToEmojiDataUri(file);
+          const created = await apiFetch(`/guilds/${state.activeGuild.id}/emojis`, {
+            method: 'POST',
+            body: JSON.stringify({ name: dom.newEmojiName.value.trim(), image: dataUri }),
+          });
+          state.guildEmojis.push(created);
+          dom.uploadEmojiForm.reset();
+          openExpressionStudio();
+          recordSessionLog('EMOJI', `Uploaded :${created.name}:`);
+          showToast(`Uploaded :${created.name}:`, 'success');
+        } catch (err) {
+          showToast(`Emoji upload failed: ${err.message}`, 'error');
+        }
+      });
+
+      dom.uploadStickerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const file = dom.newStickerFile.files[0];
+        if (!file || !state.activeGuild) return;
+        if (file.size > 512 * 1024) return showToast('Sticker must be 512 KiB or smaller.', 'warn');
+        try {
+          const fd = new FormData();
+          fd.append('name', dom.newStickerName.value.trim());
+          fd.append('tags', dom.newStickerTags.value.trim());
+          if (dom.newStickerDesc.value.trim()) fd.append('description', dom.newStickerDesc.value.trim());
+          fd.append('file', file, file.name);
+          const created = await apiFetch(`/guilds/${state.activeGuild.id}/stickers`, { method: 'POST', body: fd });
+          state.guildStickers.push(created);
+          dom.uploadStickerForm.reset();
+          openExpressionStudio();
+          recordSessionLog('STICKER', `Uploaded "${created.name}"`);
+          showToast(`Uploaded sticker "${created.name}"`, 'success');
+        } catch (err) {
+          showToast(`Sticker upload failed: ${err.message}`, 'error');
+        }
+      });
 
       let dragCounter = 0;
       dom.mainDropZone.addEventListener('dragenter', (e) => {
@@ -3895,12 +5160,58 @@
         if (!dom.messageActionMenu.contains(e.target)) {
           hideMessageActionMenu();
         }
+        if (!dom.statusMenu.contains(e.target) && !dom.botStatusTriggerBtn.contains(e.target) && !dom.stealthBadge.contains(e.target)) {
+          dom.statusMenu.classList.add('hidden');
+        }
+        if (!dom.mediaPickerPopover.contains(e.target) && !dom.openEmojiPickerBtn.contains(e.target) && !dom.openStickerPickerBtn.contains(e.target) && !dom.openGifPickerBtn.contains(e.target)) {
+          dom.mediaPickerPopover.classList.add('hidden');
+        }
+        if (!dom.mentionAutocomplete.contains(e.target) && e.target !== dom.messageInput) {
+          dom.mentionAutocomplete.classList.add('hidden');
+        }
       });
 
       dom.actionReplyBtn.addEventListener('click', () => {
         const msg = state.selectedMessage;
         hideMessageActionMenu();
         if (msg) setReplyContext(msg);
+      });
+
+      dom.actionEditMsgBtn.addEventListener('click', () => {
+        const msg = state.selectedMessage;
+        hideMessageActionMenu();
+        if (msg) startInlineMessageEdit(msg);
+      });
+
+      dom.actionRolesBtn.addEventListener('click', () => {
+        const msg = state.selectedMessage;
+        hideMessageActionMenu();
+        const mem = msg?._resolvedMember || (msg?.author?.id ? state.guildMembers.get(msg.author.id) : null);
+        if (mem) {
+          openRolesModal(mem);
+        } else {
+          showToast('Could not resolve member data for role management.', 'warn');
+        }
+      });
+
+      dom.closeRolesModalBtn.addEventListener('click', () => closeModal(dom.rolesModal));
+      dom.rolesMentionBtn.addEventListener('click', () => {
+        const m = state.rolesTargetMember;
+        if (!m?.user?.id) return;
+        closeModal(dom.rolesModal);
+        insertAtCursor(`<@${m.user.id}> `);
+      });
+      dom.rolesDmBtn.addEventListener('click', () => {
+        const m = state.rolesTargetMember;
+        if (!m?.user?.id) return;
+        closeModal(dom.rolesModal);
+        openDmByUserId(m.user.id);
+      });
+      dom.rolesCopyIdBtn.addEventListener('click', () => {
+        const m = state.rolesTargetMember;
+        if (!m?.user?.id) return;
+        navigator.clipboard?.writeText(m.user.id).catch(() => {});
+        showToast(`Copied User ID: ${m.user.id}`, 'success');
       });
 
       dom.actionDmUserBtn.addEventListener('click', () => {
@@ -3964,10 +5275,15 @@
           toggleSearchPanel();
         } else if (e.key === 'Escape') {
           hideMessageActionMenu();
+          dom.statusMenu.classList.add('hidden');
+          dom.mediaPickerPopover.classList.add('hidden');
+          dom.mentionAutocomplete.classList.add('hidden');
           closeModal(dom.infoModal);
           closeModal(dom.lightboxModal);
           closeModal(dom.modModal);
           closeModal(dom.settingsModal);
+          closeModal(dom.rolesModal);
+          closeModal(dom.expressionModal);
           if (state.replyingToMessage) clearReplyContext();
         }
       });
@@ -3978,6 +5294,9 @@
     refreshSetupBanner();
     setGatewayUi('disconnected');
     updateDmBadge();
+    dom.messageInput.placeholder = state.enterNewline
+      ? 'Message (Enter = line break, Ctrl+Enter = send)...'
+      : 'Message (Enter = send, Shift+Enter = line break)...';
     bindEvents();
     switchToHomeView();
 
