@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>StealthMod — Mobile Discord Bot Console</title>
+  <style>
+    :root {
+      --bg-rail: #121318;
+      --bg-sidebar: #1a1c23;
+      --bg-chat: #21232b;
+      --bg-elevated: #2b2e39;
+      --bg-hover: rgba(255, 255, 255, 0.06);
+      --text-main: #f2f3f5;
+      --text-muted: #9aa0ae;
+      --accent: #5865f2;
+      --danger: #ed4245;
+      --warning: #faa61a;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 10px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: var(--bg-chat);
+      color: var(--text-main);
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 68px 244px 1fr;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .rail {
+      background: var(--bg-rail);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 8px;
+      overflow-y: auto;
+    }
+
+    .guild-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-weight: 600;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      transition: border-radius 0.15s, border-color 0.15s;
+    }
+    .guild-btn.active, .guild-btn:hover {
+      border-radius: 12px;
+      border-color: var(--accent);
+    }
+    .guild-btn img { width: 100%; height: 100%; object-fit: cover; }
+
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .sidebar-header {
+      padding: 14px 16px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .channel-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .channel-item {
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      text-align: left;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .channel-item:hover, .channel-item.active {
+      background: var(--bg-hover);
+      color: var(--text-main);
+    }
+    .sidebar-footer {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      gap: 8px;
+    }
+
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100%;
+    }
+    .topbar {
+      height: 54px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-chat);
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .channel-title {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .badge-stealth {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .icon-btn {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .mobile-only { display: none; }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg-card {
+      position: relative;
+      display: grid;
+      grid-template-columns: 40px 1fr;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      transition: background 0.12s;
+    }
+    .msg-card:hover { background: var(--bg-hover); }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      object-fit: cover;
+    }
+    .msg-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding-right: 40px;
+    }
+    .msg-author { font-weight: 600; font-size: 14px; }
+    .msg-time { font-size: 11px; color: var(--text-muted); }
+    .msg-body {
+      margin-top: 4px;
+      font-size: 14.5px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .msg-attachments {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .msg-attachments img {
+      max-width: min(340px, 100%);
+      max-height: 280px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* Upper-right "..." moderation menu */
+    .msg-more-wrap {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+    }
+    .msg-more-btn {
+      width: 32px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+    }
+    .msg-menu {
+      position: absolute;
+      top: 34px;
+      right: 0;
+      width: 190px;
+      background: var(--bg-rail);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .msg-menu.open { display: flex; }
+    .menu-item {
+      border: none;
+      background: transparent;
+      color: var(--text-main);
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .menu-item:hover { background: var(--bg-hover); }
+    .menu-item.danger { color: var(--danger); }
+    .menu-item.warn { color: var(--warning); }
+
+    .composer-wrap {
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--border);
+      background: var(--bg-chat);
+    }
+    .file-preview {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .file-preview.visible { display: flex; }
+    .composer {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 8px;
+    }
+    .composer input[type="text"] {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text-main);
+      font-size: 15px;
+      min-width: 0;
+    }
+    .send-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    dialog {
+      background: var(--bg-sidebar);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: min(460px, 94vw);
+      padding: 18px;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field label { font-size: 12px; color: var(--text-muted); }
+    .field input {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-chat);
+      color: var(--text-main);
+    }
+    .theme-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .drawer-backdrop { display: none; }
+    @media (max-width: 820px) {
+      .app { grid-template-columns: 1fr; }
+      .mobile-only { display: inline-flex; }
+      .rail, .sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        z-index: 40;
+        transform: translateX(-120%);
+        transition: transform 0.2s ease;
+      }
+      .rail { left: 0; width: 68px; }
+      .sidebar { left: 68px; width: min(260px, calc(100vw - 80px)); }
+      body.drawer-open .rail,
+      body.drawer-open .sidebar { transform: translateX(0); }
+      body.drawer-open .drawer-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        z-index: 30;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <div class="app">
+    <nav class="rail" id="guildRail" aria-label="Servers"></nav>
+
+    <aside class="sidebar" aria-label="Channels">
+      <div class="sidebar-header">
+        <span id="guildName">No Server</span>
+        <button class="icon-btn mobile-only" id="closeDrawerBtn" type="button">Done</button>
+      </div>
+      <div class="channel-list" id="channelList"></div>
+      <div class="sidebar-footer">
+        <span id="connStatus">Disconnected</span>
+        <button class="icon-btn" id="openSettingsBtn" type="button">Settings</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="openDrawerBtn" type="button">Menu</button>
+          <span class="channel-title" id="channelTitle"># select-a-channel</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span class="badge-stealth">Invisible</span>
+          <button class="icon-btn" id="connectBtn" type="button">Connect</button>
+        </div>
+      </header>
+
+      <section class="messages" id="messageFeed" aria-live="polite"></section>
+
+      <form class="composer-wrap" id="composerForm">
+        <div class="file-preview" id="filePreview">
+          <span id="fileNameLabel"></span>
+          <button type="button" class="icon-btn" id="clearFileBtn">Remove</button>
+        </div>
+        <div class="composer">
+          <label class="icon-btn" style="cursor:pointer;">
+            + Img
+            <input type="file" id="imageInput" accept="image/*" hidden />
+          </label>
+          <input type="text" id="msgInput" placeholder="Message channel as bot..." autocomplete="off" />
+          <button class="send-btn" type="submit">Send</button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <dialog id="settingsDialog">
+    <h3 style="margin-top:0;">Bot &amp; Custom Theme Settings</h3>
+    <p style="font-size:12px; color:var(--text-muted); margin-top:-6px;">
+      Stored only in this browser's localStorage. Never commit tokens to GitHub.
+    </p>
+    <div class="field">
+      <label for="botTokenInput">Discord Bot Token</label>
+      <input type="password" id="botTokenInput" placeholder="Paste bot token..." />
+    </div>
+    <div class="field">
+      <label for="proxyUrlInput">CORS Proxy Base URL (https://your-worker.workers.dev/v10)</label>
+      <input type="url" id="proxyUrlInput" placeholder="https://your-worker.workers.dev/v10" />
+    </div>
+    <div class="field">
+      <label for="intentsInput">Gateway Intents Bitfield (include 32768 for Message Content + standard intents)</label>
+      <input type="number" id="intentsInput" placeholder="Enter combined intents integer" />
+    </div>
+    <div class="theme-row">
+      <div class="field">
+        <label for="accentColorInput">Accent</label>
+        <input type="color" id="accentColorInput" value="#5865f2" />
+      </div>
+      <div class="field">
+        <label for="bgSidebarInput">Sidebar</label>
+        <input type="color" id="bgSidebarInput" value="#1a1c23" />
+      </div>
+      <div class="field">
+        <label for="bgColorInput">Chat BG</label>
+        <input type="color" id="bgColorInput" value="#21232b" />
+      </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+      <button type="button" class="icon-btn" id="closeSettingsBtn">Cancel</button>
+      <button type="button" class="send-btn" id="saveSettingsBtn">Save</button>
+    </div>
+  </dialog>
+
+  <script>
+    const PERMS = {
+      KICK_MEMBERS: 1n << 1n,
+      BAN_MEMBERS: 1n << 2n,
+      ADMINISTRATOR: 1n << 3n,
+      VIEW_CHANNEL: 1n << 10n,
+      SEND_MESSAGES: 1n << 11n,
+      MANAGE_MESSAGES: 1n << 13n,
+      ATTACH_FILES: 1n << 15n,
+      MODERATE_MEMBERS: 1n << 40n,
+      PIN_MESSAGES: 1n << 51n,
+      ALL: (1n << 53n) - 1n
+    };
+
+    const STORAGE_KEY = "stealthmod_config_v1";
+    const state = {
+      settings: JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
+        token: "",
+        proxyUrl: "",
+        intents: 32768,
+        accent: "#5865f2",
+        bgSidebar: "#1a1c23",
+        bgChat: "#21232b"
+      },
+      ws: null,
+      heartbeatTimer: null,
+      seq: null,
+      botUser: null,
+      guilds: new Map(),
+      activeGuildId: null,
+      activeChannelId: null,
+      messages: [],
+      pendingFile: null
+    };
+
+    function applyTheme() {
+      const root = document.documentElement.style;
+      root.setProperty("--accent", state.settings.accent);
+      root.setProperty("--bg-sidebar", state.settings.bgSidebar);
+      root.setProperty("--bg-chat", state.settings.bgChat);
+    }
+    applyTheme();
+
+    const settingsDialog = document.getElementById("settingsDialog");
+    document.getElementById("openSettingsBtn").onclick = () => {
+      document.getElementById("botTokenInput").value = state.settings.token;
+      document.getElementById("proxyUrlInput").value = state.settings.proxyUrl;
+      document.getElementById("intentsInput").value = state.settings.intents;
+      document.getElementById("accentColorInput").value = state.settings.accent;
+      document.getElementById("bgSidebarInput").value = state.settings.bgSidebar;
+      document.getElementById("bgColorInput").value = state.settings.bgChat;
+      settingsDialog.showModal();
+    };
+    document.getElementById("closeSettingsBtn").onclick = () => settingsDialog.close();
+    document.getElementById("saveSettingsBtn").onclick = () => {
+      state.settings = {
+        token: document.getElementById("botTokenInput").value.trim(),
+        proxyUrl: document.getElementById("proxyUrlInput").value.trim().replace(/\/+$/, ""),
+        intents: Number(document.getElementById("intentsInput").value) || 0,
+        accent: document.getElementById("accentColorInput").value,
+        bgSidebar: document.getElementById("bgSidebarInput").value,
+        bgChat: document.getElementById("bgColorInput").value
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.settings));
+      applyTheme();
+      settingsDialog.close();
+    };
+
+    const toggleDrawer = (open) => document.body.classList.toggle("drawer-open", open);
+    document.getElementById("openDrawerBtn").onclick = () => toggleDrawer(true);
+    document.getElementById("closeDrawerBtn").onclick = () => toggleDrawer(false);
+    document.getElementById("drawerBackdrop").onclick = () => toggleDrawer(false);
+
+    function computeChannelPermissions(guild, channel, member) {
+      if (!guild || !member) return 0n;
+      if (guild.owner_id === member.user.id) return PERMS.ALL;
+
+      const everyoneRole = guild.roles.find((r) => r.id === guild.id);
+      let base = BigInt(everyoneRole ? everyoneRole.permissions : 0);
+      for (const roleId of member.roles || []) {
+        const role = guild.roles.find((r) => r.id === roleId);
+        if (role) base |= BigInt(role.permissions);
+      }
+      if ((base & PERMS.ADMINISTRATOR) === PERMS.ADMINISTRATOR) return PERMS.ALL;
+
+      let perms = base;
+      const overwrites = channel?.permission_overwrites || [];
+      const owEveryone = overwrites.find((o) => o.id === guild.id);
+      if (owEveryone) {
+        perms &= ~BigInt(owEveryone.deny);
+        perms |= BigInt(owEveryone.allow);
+      }
+      let allow = 0n, deny = 0n;
+      for (const roleId of member.roles || []) {
+        const ow = overwrites.find((o) => o.id === roleId);
+        if (ow) {
+          allow |= BigInt(ow.allow);
+          deny |= BigInt(ow.deny);
+        }
+      }
+      perms = (perms & ~deny) | allow;
+
+      const owMember = overwrites.find((o) => o.id === member.user.id);
+      if (owMember) {
+        perms &= ~BigInt(owMember.deny);
+        perms |= BigInt(owMember.allow);
+      }
+      return perms;
+    }
+
+    function highestRolePosition(guild, member) {
+      if (!guild || !member) return 0;
+      let max = 0;
+      for (const roleId of member.roles || []) {
+        const role = guild.roles.find((r) => r.id === roleId);
+        if (role && role.position > max) max = role.position;
+      }
+      return max;
+    }
+
+    async function apiFetch(path, options = {}) {
+      if (!state.settings.proxyUrl || !state.settings.token) {
+        throw new Error("Configure Bot Token and CORS Proxy URL in Settings first.");
+      }
+      const headers = new Headers(options.headers || {});
+      headers.set("Authorization", `Bot ${state.settings.token}`);
+      if (options.json) headers.set("Content-Type", "application/json");
+
+      const res = await fetch(`${state.settings.proxyUrl}${path}`, {
+        method: options.method || "GET",
+        headers,
+        body: options.json ? JSON.stringify(options.json) : options.body
+      });
+
+      if (res.status === 429) {
+        const data = await res.json().catch(() => ({}));
+        const waitMs = Math.ceil(((data.retry_after || 1) + 0.1) * 1000);
+        await new Promise((r) => setTimeout(r, waitMs));
+        return apiFetch(path, options);
+      }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ message: res.statusText }));
+        throw new Error(`HTTP ${res.status} (${err.code || "ERR"}): ${err.message}`);
+      }
+      return res.status === 204 ? null : res.json();
+    }
+
+    function connectGateway() {
+      if (!state.settings.token) {
+        settingsDialog.showModal();
+        return;
+      }
+      if (state.ws) state.ws.close();
+
+      const statusEl = document.getElementById("connStatus");
+      statusEl.textContent = "Connecting...";
+      const ws = new WebSocket("wss://gateway.discord.gg/?v=10&encoding=json");
+      state.ws = ws;
+
+      ws.onmessage = (event) => {
+        const pkt = JSON.parse(event.data);
+        if (pkt.s !== null) state.seq = pkt.s;
+
+        if (pkt.op === 10) {
+          clearInterval(state.heartbeatTimer);
+          state.heartbeatTimer = setInterval(() => {
+            if (ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ op: 1, d: state.seq }));
+            }
+          }, pkt.d.heartbeat_interval);
+
+          ws.send(JSON.stringify({
+            op: 2,
+            d: {
+              token: state.settings.token,
+              intents: Number(state.settings.intents),
+              properties: { os: "browser", browser: "stealthmod", device: "stealthmod" },
+              presence: { status: "invisible", since: null, activities: [], afk: false }
+            }
+          }));
+        }
+
+        if (pkt.op === 0) handleDispatch(pkt.t, pkt.d);
+      };
+
+      ws.onclose = (ev) => {
+        clearInterval(state.heartbeatTimer);
+        statusEl.textContent = `Offline (${ev.code})`;
+      };
+    }
+    document.getElementById("connectBtn").onclick = connectGateway;
+
+    function handleDispatch(type, data) {
+      if (type === "READY") {
+        state.botUser = data.user;
+        document.getElementById("connStatus").textContent = `Logged as ${data.user.username}`;
+      } else if (type === "GUILD_CREATE") {
+        state.guilds.set(data.id, data);
+        renderGuilds();
+        if (!state.activeGuildId) selectGuild(data.id);
+      } else if (type === "MESSAGE_CREATE" && data.channel_id === state.activeChannelId) {
+        state.messages.push(data);
+        renderMessages();
+      }
+    }
+
+    function renderGuilds() {
+      const rail = document.getElementById("guildRail");
+      rail.innerHTML = "";
+      for (const [id, guild] of state.guilds) {
+        const btn = document.createElement("button");
+        btn.className = "guild-btn" + (id === state.activeGuildId ? " active" : "");
+        btn.title = guild.name;
+        if (guild.icon) {
+          const img = document.createElement("img");
+          img.src = `https://cdn.discordapp.com/icons/${id}/${guild.icon}.png?size=96`;
+          img.alt = guild.name;
+          btn.appendChild(img);
+        } else {
+          btn.textContent = guild.name.slice(0, 2).toUpperCase();
+        }
+        btn.onclick = () => selectGuild(id);
+        rail.appendChild(btn);
+      }
+    }
+
+    function selectGuild(guildId) {
+      state.activeGuildId = guildId;
+      const guild = state.guilds.get(guildId);
+      document.getElementById("guildName").textContent = guild?.name || "Server";
+      renderGuilds();
+
+      const list = document.getElementById("channelList");
+      list.innerHTML = "";
+      const botMember = guild.members?.find((m) => m.user.id === state.botUser?.id);
+      const textChannels = (guild.channels || [])
+        .filter((c) => c.type === 0 || c.type === 5)
+        .sort((a, b) => a.position - b.position);
+
+      for (const ch of textChannels) {
+        const perms = botMember ? computeChannelPermissions(guild, ch, botMember) : PERMS.VIEW_CHANNEL;
+        if ((perms & PERMS.VIEW_CHANNEL) !== PERMS.VIEW_CHANNEL) continue;
+
+        const btn = document.createElement("button");
+        btn.className = "channel-item" + (ch.id === state.activeChannelId ? " active" : "");
+        btn.textContent = `# ${ch.name}`;
+        btn.onclick = () => {
+          state.activeChannelId = ch.id;
+          state.messages = [];
+          document.getElementById("channelTitle").textContent = `# ${ch.name}`;
+          renderMessages();
+          toggleDrawer(false);
+        };
+        list.appendChild(btn);
+      }
+    }
+
+    function renderMessages() {
+      const feed = document.getElementById("messageFeed");
+      feed.innerHTML = "";
+      const guild = state.guilds.get(state.activeGuildId);
+      const channel = guild?.channels?.find((c) => c.id === state.activeChannelId);
+      const botMember = guild?.members?.find((m) => m.user.id === state.botUser?.id);
+      const perms = botMember ? computeChannelPermissions(guild, channel, botMember) : PERMS.ALL;
+      const botTopPos = highestRolePosition(guild, botMember);
+
+      for (const msg of state.messages) {
+        const card = document.createElement("article");
+        card.className = "msg-card";
+
+        const avatar = document.createElement("img");
+        avatar.className = "avatar";
+        avatar.src = msg.author.avatar
+          ? `https://cdn.discordapp.com/avatars/${msg.author.id}/${msg.author.avatar}.png?size=64`
+          : "https://cdn.discordapp.com/embed/avatars/0.png";
+        avatar.alt = msg.author.username;
+
+        const contentCol = document.createElement("div");
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+
+        const authorSpan = document.createElement("span");
+        authorSpan.className = "msg-author";
+        authorSpan.textContent = msg.member?.nick || msg.author.global_name || msg.author.username;
+
+        const timeSpan = document.createElement("span");
+        timeSpan.className = "msg-time";
+        timeSpan.textContent = new Date(msg.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        meta.append(authorSpan, timeSpan);
+
+        const body = document.createElement("div");
+        body.className = "msg-body";
+        body.textContent = msg.content || "";
+        contentCol.append(meta, body);
+
+        if (msg.attachments?.length) {
+          const attWrap = document.createElement("div");
+          attWrap.className = "msg-attachments";
+          for (const att of msg.attachments) {
+            if (att.content_type?.startsWith("image/")) {
+              const img = document.createElement("img");
+              img.src = att.url;
+              img.alt = att.filename;
+              attWrap.appendChild(img);
+            }
+          }
+          contentCol.appendChild(attWrap);
+        }
+
+        const targetMember = guild?.members?.find((m) => m.user.id === msg.author.id);
+        let canActOnUser = guild?.owner_id === botMember?.user?.id ||
+          (targetMember ? botTopPos > highestRolePosition(guild, targetMember) : true);
+        if (msg.author.id === guild?.owner_id) canActOnUser = false;
+
+        const moreWrap = document.createElement("div");
+        moreWrap.className = "msg-more-wrap";
+
+        const moreBtn = document.createElement("button");
+        moreBtn.type = "button";
+        moreBtn.className = "msg-more-btn";
+        moreBtn.textContent = "...";
+        moreBtn.setAttribute("aria-label", "Message moderation actions");
+
+        const menu = document.createElement("div");
+        menu.className = "msg-menu";
+
+        const addAction = (label, cls, fn) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "menu-item " + (cls || "");
+          b.textContent = label;
+          b.onclick = () => { menu.classList.remove("open"); fn(); };
+          menu.appendChild(b);
+        };
+
+        addAction("Copy User ID", "", () => navigator.clipboard?.writeText(msg.author.id));
+
+        if ((perms & PERMS.MODERATE_MEMBERS) === PERMS.MODERATE_MEMBERS && canActOnUser) {
+          addAction("Timeout 10m", "warn", () => timeoutMember(msg.author.id, 10));
+        }
+        if ((perms & PERMS.MANAGE_MESSAGES) === PERMS.MANAGE_MESSAGES) {
+          addAction("Delete Message", "danger", () => alert("Check Discord Channel API docs for the Delete Message endpoint."));
+        }
+        if ((perms & PERMS.KICK_MEMBERS) === PERMS.KICK_MEMBERS && canActOnUser) {
+          addAction("Kick Member", "danger", () => alert("Check Discord Guild API docs for the Remove Guild Member endpoint."));
+        }
+        if ((perms & PERMS.BAN_MEMBERS) === PERMS.BAN_MEMBERS && canActOnUser) {
+          addAction("Ban Member", "danger", () => alert("Check Discord Guild API docs for the Create Guild Ban endpoint."));
+        }
+
+        moreBtn.onclick = (e) => {
+          e.stopPropagation();
+          document.querySelectorAll(".msg-menu.open").forEach((m) => m !== menu && m.classList.remove("open"));
+          menu.classList.toggle("open");
+        };
+
+        moreWrap.append(moreBtn, menu);
+        card.append(avatar, contentCol, moreWrap);
+        feed.appendChild(card);
+      }
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    document.addEventListener("click", () => {
+      document.querySelectorAll(".msg-menu.open").forEach((m) => m.classList.remove("open"));
+    });
+
+    async function timeoutMember(userId, minutes) {
+      const reason = prompt(`Audit log reason for ${minutes}m timeout:`) || "Moderated via web console";
+      const until = new Date(Date.now() + minutes * 60 * 1000).toISOString();
+      try {
+        await apiFetch(`/guilds/${state.activeGuildId}/members/${userId}`, {
+          method: "PATCH",
+          headers: { "X-Audit-Log-Reason": encodeURIComponent(reason) },
+          json: { communication_disabled_until: until }
+        });
+        alert("Member timed out.");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    const imageInput = document.getElementById("imageInput");
+    const filePreview = document.getElementById("filePreview");
+    imageInput.onchange = () => {
+      state.pendingFile = imageInput.files[0] || null;
+      if (state.pendingFile) {
+        document.getElementById("fileNameLabel").textContent = `Attached: ${state.pendingFile.name}`;
+        filePreview.classList.add("visible");
+      }
+    };
+    document.getElementById("clearFileBtn").onclick = () => {
+      state.pendingFile = null;
+      imageInput.value = "";
+      filePreview.classList.remove("visible");
+    };
+
+    document.getElementById("composerForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!state.activeChannelId) return;
+      const input = document.getElementById("msgInput");
+      const content = input.value.trim();
+      if (!content && !state.pendingFile) return;
+
+      try {
+        if (state.pendingFile) {
+          const form = new FormData();
+          form.append("payload_json", new Blob([JSON.stringify({ content })], { type: "application/json" }));
+          form.append("files[0]", state.pendingFile, state.pendingFile.name);
+          await apiFetch(`/channels/${state.activeChannelId}/messages`, { method: "POST", body: form });
+        } else {
+          await apiFetch(`/channels/${state.activeChannelId}/messages`, { method: "POST", json: { content } });
+        }
+        input.value = "";
+        document.getElementById("clearFileBtn").click();
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+  </script>
+</body>
+</html>
