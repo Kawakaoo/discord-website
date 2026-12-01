@@ -3,28 +3,31 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>StealthMod — Mobile Discord Bot Console</title>
+  <title>StealthMod — Discord Bot Moderation Console</title>
   <style>
     :root {
-      --bg-rail: #121318;
-      --bg-sidebar: #1a1c23;
-      --bg-chat: #21232b;
-      --bg-elevated: #2b2e39;
+      --bg-rail: #0e1017;
+      --bg-sidebar: #151824;
+      --bg-chat: #1b1f2e;
+      --bg-elevated: #24293d;
       --bg-hover: rgba(255, 255, 255, 0.06);
-      --text-main: #f2f3f5;
-      --text-muted: #9aa0ae;
-      --accent: #5865f2;
+      --text-main: #f3f5fa;
+      --text-muted: #9aa3ba;
+      --accent-start: #5865f2;
+      --accent-end: #9b59b6;
       --danger: #ed4245;
       --warning: #faa61a;
-      --border: rgba(255, 255, 255, 0.08);
-      --radius: 10px;
+      --border: rgba(255, 255, 255, 0.09);
+      --radius: 12px;
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * { box-sizing: border-box; }
+
     html, body {
       margin: 0;
       height: 100%;
-      background: var(--bg-chat);
+      background: linear-gradient(160deg, var(--bg-chat) 0%, var(--bg-rail) 100%);
       color: var(--text-main);
       font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       -webkit-tap-highlight-color: transparent;
@@ -32,13 +35,14 @@
 
     .app {
       display: grid;
-      grid-template-columns: 68px 244px 1fr;
+      grid-template-columns: 72px 250px 1fr;
       height: 100dvh;
       overflow: hidden;
     }
 
     .rail {
-      background: var(--bg-rail);
+      background: rgba(14, 16, 23, 0.88);
+      backdrop-filter: blur(12px);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -60,21 +64,31 @@
       display: grid;
       place-items: center;
       overflow: hidden;
-      transition: border-radius 0.15s, border-color 0.15s;
+      transition: transform 0.2s var(--ease-smooth), border-radius 0.2s var(--ease-smooth), border-color 0.2s var(--ease-smooth);
     }
-    .guild-btn.active, .guild-btn:hover {
+
+    .guild-btn:hover {
+      transform: translateY(-1px) scale(1.04);
       border-radius: 12px;
-      border-color: var(--accent);
     }
+
+    .guild-btn.active {
+      border-radius: 12px;
+      border-color: transparent;
+      background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
+    }
+
     .guild-btn img { width: 100%; height: 100%; object-fit: cover; }
 
     .sidebar {
-      background: var(--bg-sidebar);
+      background: rgba(21, 24, 36, 0.9);
+      backdrop-filter: blur(12px);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       min-width: 0;
     }
+
     .sidebar-header {
       padding: 14px 16px;
       font-weight: 700;
@@ -83,28 +97,39 @@
       justify-content: space-between;
       align-items: center;
     }
+
     .channel-list {
       flex: 1;
       overflow-y: auto;
       padding: 8px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
     }
+
     .channel-item {
-      padding: 10px;
-      border-radius: 8px;
+      padding: 10px 12px;
+      border-radius: 9px;
       border: none;
       background: transparent;
       color: var(--text-muted);
       text-align: left;
       font-size: 14px;
       cursor: pointer;
+      transition: background 0.18s var(--ease-smooth), color 0.18s var(--ease-smooth), transform 0.18s var(--ease-smooth);
     }
-    .channel-item:hover, .channel-item.active {
+
+    .channel-item:hover {
       background: var(--bg-hover);
       color: var(--text-main);
+      transform: translateX(2px);
     }
+
+    .channel-item.active {
+      background: linear-gradient(90deg, rgba(88, 101, 242, 0.22), rgba(155, 89, 182, 0.12));
+      color: var(--text-main);
+    }
+
     .sidebar-footer {
       padding: 10px 12px;
       border-top: 1px solid var(--border);
@@ -122,34 +147,39 @@
       min-width: 0;
       height: 100%;
     }
+
     .topbar {
-      height: 54px;
+      height: 56px;
       padding: 0 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: var(--bg-chat);
+      background: rgba(27, 31, 46, 0.8);
+      backdrop-filter: blur(12px);
     }
+
     .topbar-left {
       display: flex;
       align-items: center;
       gap: 10px;
       min-width: 0;
     }
+
     .channel-title {
       font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
     .badge-stealth {
       font-size: 11px;
-      padding: 3px 8px;
+      padding: 4px 9px;
       border-radius: 999px;
-      background: var(--bg-elevated);
-      color: var(--text-muted);
+      background: linear-gradient(135deg, rgba(88, 101, 242, 0.25), rgba(155, 89, 182, 0.25));
+      color: var(--text-main);
       border: 1px solid var(--border);
       white-space: nowrap;
     }
@@ -158,11 +188,18 @@
       background: var(--bg-elevated);
       color: var(--text-main);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
+      border-radius: 9px;
+      padding: 7px 11px;
       cursor: pointer;
       font-size: 13px;
+      transition: transform 0.16s var(--ease-smooth), background 0.16s var(--ease-smooth);
     }
+
+    .icon-btn:hover {
+      background: var(--bg-hover);
+      transform: translateY(-1px);
+    }
+
     .mobile-only { display: none; }
 
     .messages {
@@ -173,16 +210,35 @@
       flex-direction: column;
       gap: 10px;
     }
+
+    @keyframes msgEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     .msg-card {
       position: relative;
       display: grid;
       grid-template-columns: 40px 1fr;
       gap: 12px;
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-radius: var(--radius);
-      transition: background 0.12s;
+      border: 1px solid transparent;
+      animation: msgEnter 0.24s var(--ease-smooth) both;
+      transition: background 0.16s var(--ease-smooth), border-color 0.16s var(--ease-smooth);
     }
-    .msg-card:hover { background: var(--bg-hover); }
+
+    .msg-card:hover {
+      background: var(--bg-hover);
+      border-color: var(--border);
+    }
+
     .avatar {
       width: 40px;
       height: 40px;
@@ -190,14 +246,17 @@
       background: var(--bg-elevated);
       object-fit: cover;
     }
+
     .msg-meta {
       display: flex;
       align-items: baseline;
       gap: 8px;
       padding-right: 40px;
     }
+
     .msg-author { font-weight: 600; font-size: 14px; }
     .msg-time { font-size: 11px; color: var(--text-muted); }
+
     .msg-body {
       margin-top: 4px;
       font-size: 14.5px;
@@ -205,29 +264,31 @@
       white-space: pre-wrap;
       word-break: break-word;
     }
+
     .msg-attachments {
       margin-top: 8px;
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
     }
+
     .msg-attachments img {
       max-width: min(340px, 100%);
       max-height: 280px;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid var(--border);
     }
 
-    /* Upper-right "..." moderation menu */
     .msg-more-wrap {
       position: absolute;
       top: 8px;
       right: 8px;
     }
+
     .msg-more-btn {
       width: 32px;
       height: 28px;
-      border-radius: 7px;
+      border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg-elevated);
       color: var(--text-main);
@@ -235,6 +296,7 @@
       letter-spacing: 1px;
       cursor: pointer;
     }
+
     .msg-menu {
       position: absolute;
       top: 34px;
@@ -242,25 +304,30 @@
       width: 190px;
       background: var(--bg-rail);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 6px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
       z-index: 20;
       display: none;
       flex-direction: column;
       gap: 2px;
+      animation: msgEnter 0.16s var(--ease-smooth);
     }
+
     .msg-menu.open { display: flex; }
+
     .menu-item {
       border: none;
       background: transparent;
       color: var(--text-main);
       text-align: left;
       padding: 9px 10px;
-      border-radius: 6px;
+      border-radius: 7px;
       font-size: 13px;
       cursor: pointer;
+      transition: background 0.14s var(--ease-smooth);
     }
+
     .menu-item:hover { background: var(--bg-hover); }
     .menu-item.danger { color: var(--danger); }
     .menu-item.warn { color: var(--warning); }
@@ -268,8 +335,10 @@
     .composer-wrap {
       padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
       border-top: 1px solid var(--border);
-      background: var(--bg-chat);
+      background: rgba(27, 31, 46, 0.85);
+      backdrop-filter: blur(12px);
     }
+
     .file-preview {
       display: none;
       align-items: center;
@@ -278,16 +347,19 @@
       font-size: 12px;
       color: var(--text-muted);
     }
+
     .file-preview.visible { display: flex; }
+
     .composer {
       display: flex;
       gap: 8px;
       align-items: center;
       background: var(--bg-elevated);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 13px;
       padding: 6px 8px;
     }
+
     .composer input[type="text"] {
       flex: 1;
       background: transparent;
@@ -297,37 +369,64 @@
       font-size: 15px;
       min-width: 0;
     }
+
     .send-btn {
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
       color: #fff;
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       padding: 8px 14px;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.16s var(--ease-smooth), opacity 0.16s var(--ease-smooth);
+    }
+
+    .send-btn:hover {
+      transform: translateY(-1px);
+      opacity: 0.95;
     }
 
     dialog {
       background: var(--bg-sidebar);
       color: var(--text-main);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 16px;
       width: min(460px, 94vw);
       padding: 18px;
+      animation: msgEnter 0.2s var(--ease-smooth);
     }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
-    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+
+    dialog::backdrop {
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
     .field label { font-size: 12px; color: var(--text-muted); }
-    .field input {
+
+    .field input,
+    .field select {
       padding: 9px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--bg-chat);
       color: var(--text-main);
     }
-    .theme-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .theme-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
 
     .drawer-backdrop { display: none; }
+
     @media (max-width: 820px) {
       .app { grid-template-columns: 1fr; }
       .mobile-only { display: inline-flex; }
@@ -336,11 +435,11 @@
         top: 0;
         bottom: 0;
         z-index: 40;
-        transform: translateX(-120%);
-        transition: transform 0.2s ease;
+        transform: translateX(-125%);
+        transition: transform 0.24s var(--ease-smooth);
       }
-      .rail { left: 0; width: 68px; }
-      .sidebar { left: 68px; width: min(260px, calc(100vw - 80px)); }
+      .rail { left: 0; width: 72px; }
+      .sidebar { left: 72px; width: min(260px, calc(100vw - 84px)); }
       body.drawer-open .rail,
       body.drawer-open .sidebar { transform: translateX(0); }
       body.drawer-open .drawer-backdrop {
@@ -403,34 +502,39 @@
   </div>
 
   <dialog id="settingsDialog">
-    <h3 style="margin-top:0;">Bot &amp; Custom Theme Settings</h3>
+    <h3 style="margin-top:0;">Bot &amp; Gradient Theme Settings</h3>
     <p style="font-size:12px; color:var(--text-muted); margin-top:-6px;">
-      Stored only in this browser's localStorage. Never commit tokens to GitHub.
+      Stored only in this browser's localStorage. Never commit bot tokens to GitHub.
     </p>
     <div class="field">
       <label for="botTokenInput">Discord Bot Token</label>
       <input type="password" id="botTokenInput" placeholder="Paste bot token..." />
     </div>
     <div class="field">
-      <label for="proxyUrlInput">CORS Proxy Base URL (https://your-worker.workers.dev/v10)</label>
-      <input type="url" id="proxyUrlInput" placeholder="https://your-worker.workers.dev/v10" />
+      <label for="proxyUrlInput">Cloudflare Worker URL ([https://your-worker.workers.dev/v10](https://your-worker.workers.dev/v10))</label>
+      <input type="url" id="proxyUrlInput" placeholder="[https://your-worker.workers.dev/v10](https://your-worker.workers.dev/v10)" />
     </div>
     <div class="field">
-      <label for="intentsInput">Gateway Intents Bitfield (include 32768 for Message Content + standard intents)</label>
+      <label for="intentsInput">Gateway Intents Bitfield (include 32768 for Message Content)</label>
       <input type="number" id="intentsInput" placeholder="Enter combined intents integer" />
+    </div>
+    <div class="field">
+      <label for="presetSelect">Gradient Preset</label>
+      <select id="presetSelect">
+        <option value="cyber">Midnight Cyberpunk</option>
+        <option value="violet">Neon Violet</option>
+        <option value="sunset">Sunset Ember</option>
+        <option value="emerald">Emerald Night</option>
+      </select>
     </div>
     <div class="theme-row">
       <div class="field">
-        <label for="accentColorInput">Accent</label>
-        <input type="color" id="accentColorInput" value="#5865f2" />
+        <label for="accentStartInput">Gradient Start</label>
+        <input type="color" id="accentStartInput" value="#5865f2" />
       </div>
       <div class="field">
-        <label for="bgSidebarInput">Sidebar</label>
-        <input type="color" id="bgSidebarInput" value="#1a1c23" />
-      </div>
-      <div class="field">
-        <label for="bgColorInput">Chat BG</label>
-        <input type="color" id="bgColorInput" value="#21232b" />
+        <label for="accentEndInput">Gradient End</label>
+        <input type="color" id="accentEndInput" value="#9b59b6" />
       </div>
     </div>
     <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
@@ -440,6 +544,13 @@
   </dialog>
 
   <script>
+    const PRESETS = {
+      cyber: { accentStart: "#5865f2", accentEnd: "#00d4ff", bgChat: "#1b1f2e", bgSidebar: "#151824" },
+      violet: { accentStart: "#7b2cbf", accentEnd: "#ff4ecd", bgChat: "#1e162b", bgSidebar: "#150f20" },
+      sunset: { accentStart: "#ff512f", accentEnd: "#f09819", bgChat: "#26191b", bgSidebar: "#1b1113" },
+      emerald: { accentStart: "#00b09b", accentEnd: "#96c93d", bgChat: "#142422", bgSidebar: "#0e1918" }
+    };
+
     const PERMS = {
       KICK_MEMBERS: 1n << 1n,
       BAN_MEMBERS: 1n << 2n,
@@ -449,19 +560,20 @@
       MANAGE_MESSAGES: 1n << 13n,
       ATTACH_FILES: 1n << 15n,
       MODERATE_MEMBERS: 1n << 40n,
-      PIN_MESSAGES: 1n << 51n,
       ALL: (1n << 53n) - 1n
     };
 
-    const STORAGE_KEY = "stealthmod_config_v1";
+    const STORAGE_KEY = "stealthmod_config_v2";
     const state = {
       settings: JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || {
         token: "",
         proxyUrl: "",
         intents: 32768,
-        accent: "#5865f2",
-        bgSidebar: "#1a1c23",
-        bgChat: "#21232b"
+        preset: "cyber",
+        accentStart: "#5865f2",
+        accentEnd: "#00d4ff",
+        bgChat: "#1b1f2e",
+        bgSidebar: "#151824"
       },
       ws: null,
       heartbeatTimer: null,
@@ -476,31 +588,50 @@
 
     function applyTheme() {
       const root = document.documentElement.style;
-      root.setProperty("--accent", state.settings.accent);
-      root.setProperty("--bg-sidebar", state.settings.bgSidebar);
+      root.setProperty("--accent-start", state.settings.accentStart);
+      root.setProperty("--accent-end", state.settings.accentEnd);
       root.setProperty("--bg-chat", state.settings.bgChat);
+      root.setProperty("--bg-sidebar", state.settings.bgSidebar);
     }
     applyTheme();
 
     const settingsDialog = document.getElementById("settingsDialog");
+    const presetSelect = document.getElementById("presetSelect");
+    const accentStartInput = document.getElementById("accentStartInput");
+    const accentEndInput = document.getElementById("accentEndInput");
+
+    presetSelect.onchange = () => {
+      const p = PRESETS[presetSelect.value];
+      if (p) {
+        accentStartInput.value = p.accentStart;
+        accentEndInput.value = p.accentEnd;
+      }
+    };
+
     document.getElementById("openSettingsBtn").onclick = () => {
       document.getElementById("botTokenInput").value = state.settings.token;
       document.getElementById("proxyUrlInput").value = state.settings.proxyUrl;
       document.getElementById("intentsInput").value = state.settings.intents;
-      document.getElementById("accentColorInput").value = state.settings.accent;
-      document.getElementById("bgSidebarInput").value = state.settings.bgSidebar;
-      document.getElementById("bgColorInput").value = state.settings.bgChat;
+      presetSelect.value = state.settings.preset || "cyber";
+      accentStartInput.value = state.settings.accentStart;
+      accentEndInput.value = state.settings.accentEnd;
       settingsDialog.showModal();
     };
+
     document.getElementById("closeSettingsBtn").onclick = () => settingsDialog.close();
+
     document.getElementById("saveSettingsBtn").onclick = () => {
+      const chosenPreset = PRESETS[presetSelect.value] || PRESETS.cyber;
       state.settings = {
+        ...state.settings,
         token: document.getElementById("botTokenInput").value.trim(),
         proxyUrl: document.getElementById("proxyUrlInput").value.trim().replace(/\/+$/, ""),
         intents: Number(document.getElementById("intentsInput").value) || 0,
-        accent: document.getElementById("accentColorInput").value,
-        bgSidebar: document.getElementById("bgSidebarInput").value,
-        bgChat: document.getElementById("bgColorInput").value
+        preset: presetSelect.value,
+        accentStart: accentStartInput.value,
+        accentEnd: accentEndInput.value,
+        bgChat: chosenPreset.bgChat,
+        bgSidebar: chosenPreset.bgSidebar
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state.settings));
       applyTheme();
@@ -531,7 +662,8 @@
         perms &= ~BigInt(owEveryone.deny);
         perms |= BigInt(owEveryone.allow);
       }
-      let allow = 0n, deny = 0n;
+      let allow = 0n;
+      let deny = 0n;
       for (const roleId of member.roles || []) {
         const ow = overwrites.find((o) => o.id === roleId);
         if (ow) {
@@ -561,7 +693,7 @@
 
     async function apiFetch(path, options = {}) {
       if (!state.settings.proxyUrl || !state.settings.token) {
-        throw new Error("Configure Bot Token and CORS Proxy URL in Settings first.");
+        throw new Error("Configure Bot Token and Cloudflare Worker URL in Settings first.");
       }
       const headers = new Headers(options.headers || {});
       headers.set("Authorization", `Bot ${state.settings.token}`);
@@ -629,6 +761,7 @@
         statusEl.textContent = `Offline (${ev.code})`;
       };
     }
+
     document.getElementById("connectBtn").onclick = connectGateway;
 
     function handleDispatch(type, data) {
@@ -654,7 +787,7 @@
         btn.title = guild.name;
         if (guild.icon) {
           const img = document.createElement("img");
-          img.src = `https://cdn.discordapp.com/icons/${id}/${guild.icon}.png?size=96`;
+          img.src = `[https://cdn.discordapp.com/icons/$](https://cdn.discordapp.com/icons/$){id}/${guild.icon}.png?size=96`;
           img.alt = guild.name;
           btn.appendChild(img);
         } else {
@@ -685,12 +818,18 @@
         const btn = document.createElement("button");
         btn.className = "channel-item" + (ch.id === state.activeChannelId ? " active" : "");
         btn.textContent = `# ${ch.name}`;
-        btn.onclick = () => {
+        btn.onclick = async () => {
           state.activeChannelId = ch.id;
           state.messages = [];
           document.getElementById("channelTitle").textContent = `# ${ch.name}`;
-          renderMessages();
           toggleDrawer(false);
+          try {
+            const history = await apiFetch(`/channels/${ch.id}/messages?limit=30`);
+            state.messages = Array.isArray(history) ? history.reverse() : [];
+          } catch (_) {
+            state.messages = [];
+          }
+          renderMessages();
         };
         list.appendChild(btn);
       }
@@ -712,8 +851,8 @@
         const avatar = document.createElement("img");
         avatar.className = "avatar";
         avatar.src = msg.author.avatar
-          ? `https://cdn.discordapp.com/avatars/${msg.author.id}/${msg.author.avatar}.png?size=64`
-          : "https://cdn.discordapp.com/embed/avatars/0.png";
+          ? `[https://cdn.discordapp.com/avatars/$](https://cdn.discordapp.com/avatars/$){msg.author.id}/${msg.author.avatar}.png?size=64`
+          : "[https://cdn.discordapp.com/embed/avatars/0.png](https://cdn.discordapp.com/embed/avatars/0.png)";
         avatar.alt = msg.author.username;
 
         const contentCol = document.createElement("div");
@@ -780,13 +919,13 @@
           addAction("Timeout 10m", "warn", () => timeoutMember(msg.author.id, 10));
         }
         if ((perms & PERMS.MANAGE_MESSAGES) === PERMS.MANAGE_MESSAGES) {
-          addAction("Delete Message", "danger", () => alert("Check Discord Channel API docs for the Delete Message endpoint."));
+          addAction("Delete Message", "danger", () => deleteMessage(msg.channel_id, msg.id));
         }
         if ((perms & PERMS.KICK_MEMBERS) === PERMS.KICK_MEMBERS && canActOnUser) {
-          addAction("Kick Member", "danger", () => alert("Check Discord Guild API docs for the Remove Guild Member endpoint."));
+          addAction("Kick Member", "danger", () => kickMember(msg.author.id));
         }
         if ((perms & PERMS.BAN_MEMBERS) === PERMS.BAN_MEMBERS && canActOnUser) {
-          addAction("Ban Member", "danger", () => alert("Check Discord Guild API docs for the Create Guild Ban endpoint."));
+          addAction("Ban Member", "danger", () => banMember(msg.author.id));
         }
 
         moreBtn.onclick = (e) => {
@@ -806,6 +945,16 @@
       document.querySelectorAll(".msg-menu.open").forEach((m) => m.classList.remove("open"));
     });
 
+    async function deleteMessage(channelId, messageId) {
+      try {
+        await apiFetch(`/channels/${channelId}/messages/${messageId}`, { method: "DELETE" });
+        state.messages = state.messages.filter((m) => m.id !== messageId);
+        renderMessages();
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
     async function timeoutMember(userId, minutes) {
       const reason = prompt(`Audit log reason for ${minutes}m timeout:`) || "Moderated via web console";
       const until = new Date(Date.now() + minutes * 60 * 1000).toISOString();
@@ -816,6 +965,33 @@
           json: { communication_disabled_until: until }
         });
         alert("Member timed out.");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function kickMember(userId) {
+      const reason = prompt("Audit log reason for kick:") || "Kicked via web console";
+      try {
+        await apiFetch(`/guilds/${state.activeGuildId}/members/${userId}`, {
+          method: "DELETE",
+          headers: { "X-Audit-Log-Reason": encodeURIComponent(reason) }
+        });
+        alert("Member kicked.");
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+
+    async function banMember(userId) {
+      const reason = prompt("Audit log reason for ban:") || "Banned via web console";
+      try {
+        await apiFetch(`/guilds/${state.activeGuildId}/bans/${userId}`, {
+          method: "PUT",
+          headers: { "X-Audit-Log-Reason": encodeURIComponent(reason) },
+          json: { delete_message_seconds: 0 }
+        });
+        alert("Member banned.");
       } catch (err) {
         alert(err.message);
       }
