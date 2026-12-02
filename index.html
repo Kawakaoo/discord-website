@@ -81,36 +81,21 @@
       /* Customizable Interface & Typography Tokens */
       --font-ui: "Plus Jakarta Sans", "Noto Sans JP", system-ui, -apple-system, sans-serif;
       --ui-font-size: 14px;
-      --msg-font-size: 13.5px;
+      --msg-font-size: 12.5px;
       --sidebar-width: 320px;
-      --msg-gap: 8px;
-      --msg-card-pad: 9px;
-      --submsg-pad-y: 2px;
-      --avatar-size: 34px;
-      --radius-card: 16px;
-      --radius-control: 12px;
+      --msg-gap: 5px;
+      --msg-card-pad-y: 7px;
+      --msg-card-pad-x: 9px;
+      --submsg-pad-y: 1.5px;
+      --avatar-size: 30px;
+      --radius-card: 14px;
+      --radius-control: 11px;
       --mention-bg: rgba(225, 29, 72, 0.22);
       --mention-border: rgba(225, 29, 72, 0.38);
       --mention-card-bg: rgba(245, 158, 11, 0.11);
       --pattern-image: none;
       --pattern-size: 96px 96px;
       --pattern-opacity: 1;
-    }
-
-    [data-density="compact"] {
-      --msg-gap: 5px;
-      --msg-card-pad: 7px;
-      --submsg-pad-y: 1px;
-    }
-    [data-density="comfortable"] {
-      --msg-gap: 8px;
-      --msg-card-pad: 9px;
-      --submsg-pad-y: 2px;
-    }
-    [data-density="spacious"] {
-      --msg-gap: 13px;
-      --msg-card-pad: 14px;
-      --submsg-pad-y: 4px;
     }
 
     [data-theme="cyberpunk"] {
@@ -257,7 +242,7 @@
     }
 
     html {
-      font-size: var(--ui-font-size, 14px);
+      font-size: calc(var(--ui-font-size, 14px) + 1px);
     }
 
     html, body {
@@ -333,6 +318,16 @@
       pointer-events: none;
     }
 
+    #topToolbar .glass-card,
+    #loadHistoryBtn {
+      border-radius: var(--radius-control);
+    }
+
+    #topToolbar .glass-card::before,
+    #loadHistoryBtn::before {
+      display: none !important;
+    }
+
     [data-theme="eastern"] .eastern-ornament-bar,
     [data-theme="scarlet"] .eastern-ornament-bar,
     [data-theme="bamboo"] .eastern-ornament-bar,
@@ -380,9 +375,9 @@
 
     .msg-bubble-card {
       background: var(--msg-bubble-bg);
-      padding: var(--msg-card-pad);
+      padding: var(--msg-card-pad-y, 7px) var(--msg-card-pad-x, 9px);
       border-radius: var(--radius-card);
-      margin-bottom: var(--msg-gap);
+      margin-bottom: var(--msg-gap, 5px);
     }
     .msg-bubble-card:last-child {
       margin-bottom: 0;
@@ -395,13 +390,14 @@
 
     /* Toolbar appearance variants */
     body[data-toolbar-style="solid"] #topToolbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg-base); }
-    body[data-toolbar-style="compact"] #topToolbar { height: 46px; }
+    body[data-toolbar-style="compact"] #topToolbar { height: 44px; }
     body[data-toolbar-style="bordered"] #topToolbar { border-bottom: 2px solid var(--border-strong); }
 
     /* Desktop adjustable sidebar width */
     @media (min-width: 768px) {
       #navDrawer {
         width: var(--sidebar-width, 320px) !important;
+        max-width: none !important;
       }
     }
 
@@ -440,9 +436,9 @@
       gap: 4px;
       padding: 1px 5px;
       border-radius: 9999px;
-      font-size: 9.5px;
+      font-size: 9px;
       font-weight: 700;
-      line-height: 1.3;
+      line-height: 1.25;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(0, 0, 0, 0.35);
       max-width: 140px;
@@ -466,15 +462,15 @@
     }
 
     #composerWrapper {
-      padding-bottom: max(0.5rem, env(safe-area-inset-bottom), var(--kb-inset, 0px));
+      padding-bottom: max(0.35rem, env(safe-area-inset-bottom), var(--kb-inset, 0px));
     }
 
     .chat-composer-textarea {
       resize: none;
       overflow-y: auto;
-      max-height: 104px;
+      max-height: 96px;
       min-height: 32px;
-      line-height: 1.38;
+      line-height: 1.35;
       -webkit-appearance: none;
       appearance: none;
       scrollbar-width: none;
@@ -508,12 +504,17 @@
     ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.42); }
 
     .msg-content {
-      font-size: var(--msg-font-size, 13.5px);
-      line-height: 1.44;
+      font-size: var(--msg-font-size, 12.5px);
+      line-height: 1.38;
       user-select: text;
       -webkit-user-select: text;
       overflow-wrap: anywhere;
       word-break: break-word;
+    }
+    @media (min-width: 640px) {
+      .msg-content {
+        font-size: calc(var(--msg-font-size, 12.5px) + 0.5px);
+      }
     }
     .msg-content strong { font-weight: 700; color: #ffffff; }
     .msg-content em { font-style: italic; }
@@ -522,14 +523,14 @@
     .msg-content a:hover { color: #7dd3fc; }
     .msg-content blockquote {
       border-left: 3px solid rgba(148, 163, 184, 0.5);
-      padding-left: 0.6rem;
-      margin: 0.2rem 0;
+      padding-left: 0.55rem;
+      margin: 0.15rem 0;
       color: #cbd5e1;
     }
     .msg-content code.inline-code {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.84em;
-      padding: 0.08rem 0.3rem;
+      padding: 0.06rem 0.28rem;
       border-radius: 0.35rem;
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -537,11 +538,11 @@
     }
     .msg-content pre.code-block {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
-      line-height: 1.4;
-      padding: 0.6rem 0.75rem;
-      margin: 0.35rem 0;
-      border-radius: 0.65rem;
+      font-size: 0.74rem;
+      line-height: 1.38;
+      padding: 0.5rem 0.65rem;
+      margin: 0.25rem 0;
+      border-radius: 0.6rem;
       background: rgba(6, 9, 17, 0.92);
       border: 1px solid rgba(255, 255, 255, 0.09);
       overflow-x: auto;
@@ -550,8 +551,8 @@
     }
     .msg-mention {
       display: inline-block;
-      padding: 0.02rem 0.3rem;
-      border-radius: 0.35rem;
+      padding: 0.01rem 0.28rem;
+      border-radius: 0.32rem;
       font-size: 0.9em;
       font-weight: 600;
       background: var(--mention-bg);
@@ -564,7 +565,7 @@
       border-color: rgba(245, 158, 11, 0.42);
     }
     .msg-spoiler {
-      padding: 0.04rem 0.28rem;
+      padding: 0.04rem 0.26rem;
       border-radius: 0.3rem;
       background: rgba(255, 255, 255, 0.14);
       color: transparent;
@@ -577,25 +578,25 @@
     }
     .msg-custom-emoji {
       display: inline-block;
-      width: 1.3rem;
-      height: 1.3rem;
+      width: 1.2rem;
+      height: 1.2rem;
       vertical-align: text-bottom;
       object-fit: contain;
       margin: 0 0.05rem;
     }
     .msg-custom-emoji.jumbo {
-      width: 2.4rem;
-      height: 2.4rem;
+      width: 2.1rem;
+      height: 2.1rem;
     }
 
     .msg-avatar {
-      width: var(--avatar-size, 34px);
-      height: var(--avatar-size, 34px);
+      width: var(--avatar-size, 30px);
+      height: var(--avatar-size, 30px);
     }
 
     .sub-msg-row {
-      padding-top: var(--submsg-pad-y, 2px);
-      padding-bottom: var(--submsg-pad-y, 2px);
+      padding-top: var(--submsg-pad-y, 1.5px);
+      padding-bottom: var(--submsg-pad-y, 1.5px);
       transition: background-color 0.15s ease;
     }
     .sub-msg-row:hover { background: rgba(255, 255, 255, 0.04); }
@@ -670,13 +671,13 @@
         <i data-lucide="menu" class="w-4 h-4"></i>
       </button>
 
-      <div id="headerChannelIconWrap" class="h-7 w-7 sm:h-9 sm:w-9 rounded-xl flex items-center justify-center bg-white/5 border border-white/10 text-slate-300 shrink-0">
+      <div id="headerChannelIconWrap" class="h-8 w-8 sm:h-9 sm:w-9 rounded-xl flex items-center justify-center bg-white/5 border border-white/10 text-slate-300 shrink-0">
         <i data-lucide="ghost" class="w-4 h-4"></i>
       </div>
 
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1 min-w-0">
-          <h1 id="headerChannelName" class="text-xs sm:text-base font-bold text-white truncate" data-i18n="home_overview">
+          <h1 id="headerChannelName" class="text-[13.5px] sm:text-base font-bold text-white truncate leading-tight" data-i18n="home_overview">
             Home Overview
           </h1>
           <span class="eastern-ornament-bar text-[10px] shrink-0" aria-hidden="true">❖</span>
@@ -688,13 +689,13 @@
           </span>
           <span
             id="slowmodeHeaderBadge"
-            class="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/25 shrink-0"
+            class="hidden items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/25 shrink-0"
           >
             <i data-lucide="timer" class="w-3 h-3"></i>
             <span id="slowmodeHeaderText">0s</span>
           </span>
         </div>
-        <p id="headerGuildName" class="text-[10px] sm:text-[11px] text-slate-400 truncate" data-i18n="connect_subtitle">
+        <p id="headerGuildName" class="text-[10.5px] sm:text-[11px] text-slate-400 truncate leading-tight" data-i18n="connect_subtitle">
           Connect bot token &amp; worker proxy
         </p>
       </div>
@@ -707,7 +708,7 @@
         type="button"
         title="Start DM Voice Call"
         data-i18n-title="dm_voice_call"
-        class="hidden h-8 sm:h-9 w-8 sm:w-auto sm:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-xs font-semibold text-emerald-200 hover:text-white active:scale-95"
+        class="hidden h-8 sm:h-9 w-8 sm:w-9 lg:w-auto lg:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-xs font-semibold text-emerald-200 hover:text-white active:scale-95 shrink-0"
       >
         <i data-lucide="phone-call" class="w-4 h-4 text-emerald-400"></i>
         <span class="hidden lg:inline" data-i18n="call">Call</span>
@@ -718,7 +719,7 @@
         type="button"
         title="Microphone Settings &amp; Voicemail"
         data-i18n-title="mic_voicemail_title"
-        class="hidden md:flex h-9 px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95"
+        class="hidden md:flex h-9 w-9 xl:w-auto xl:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
       >
         <i data-lucide="mic" class="w-4 h-4 text-rose-300"></i>
         <span class="hidden xl:inline" data-i18n="mic_voicemail_short">Mic</span>
@@ -729,7 +730,7 @@
         type="button"
         title="Pinned Messages"
         data-i18n-title="pinned_messages"
-        class="hidden h-9 w-9 xl:w-auto xl:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95"
+        class="hidden h-9 w-9 xl:w-auto xl:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
       >
         <i data-lucide="pin" class="w-4 h-4 text-amber-300"></i>
         <span class="hidden xl:inline" data-i18n="pins">Pins</span>
@@ -740,7 +741,7 @@
         type="button"
         title="Server Roles &amp; Member Roles"
         data-i18n-title="roles_title"
-        class="hidden h-9 px-2.5 rounded-xl glass-card items-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95"
+        class="hidden h-9 w-9 lg:w-auto lg:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
       >
         <i data-lucide="shield" class="w-4 h-4 text-violet-300"></i>
         <span class="hidden lg:inline" data-i18n="roles">Roles</span>
@@ -751,7 +752,7 @@
         type="button"
         title="Emoji &amp; Sticker Studio"
         data-i18n-title="studio_title"
-        class="hidden h-9 px-2.5 rounded-xl glass-card items-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95"
+        class="hidden h-9 w-9 lg:w-auto lg:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
       >
         <i data-lucide="sparkles" class="w-4 h-4 text-fuchsia-300"></i>
         <span class="hidden lg:inline" data-i18n="studio">Studio</span>
@@ -762,7 +763,7 @@
         type="button"
         title="Toggle Member List"
         data-i18n-title="members_title"
-        class="hidden h-9 w-9 xl:w-auto xl:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95"
+        class="hidden h-9 w-9 xl:w-auto xl:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
       >
         <i data-lucide="users" class="w-4 h-4 text-emerald-300"></i>
         <span class="hidden xl:inline" data-i18n="members">Members</span>
@@ -773,7 +774,7 @@
         type="button"
         title="Search &amp; Moderate Messages (Ctrl+K)"
         data-i18n-title="search_title"
-        class="h-8 sm:h-9 w-8 sm:w-auto sm:px-2.5 rounded-xl glass-card flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95"
+        class="h-8 sm:h-9 w-8 sm:w-9 xl:w-auto xl:px-2.5 rounded-xl glass-card flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
       >
         <i data-lucide="search" class="w-4 h-4 text-amber-300"></i>
         <span class="hidden xl:inline" data-i18n="search">Search</span>
@@ -784,7 +785,7 @@
         type="button"
         title="Channel, Pins &amp; Server Info"
         data-i18n-title="info_title"
-        class="hidden md:flex h-9 w-9 rounded-xl glass-card items-center justify-center text-slate-200 hover:text-white active:scale-95"
+        class="hidden md:flex h-9 w-9 rounded-xl glass-card items-center justify-center text-slate-200 hover:text-white active:scale-95 shrink-0"
       >
         <i data-lucide="info" class="w-4 h-4 text-sky-300"></i>
       </button>
@@ -794,7 +795,7 @@
         type="button"
         title="Refresh active feed"
         data-i18n-title="refresh_title"
-        class="h-8 sm:h-9 w-8 sm:w-9 rounded-xl glass-card flex items-center justify-center text-slate-300 hover:text-white active:scale-95"
+        class="h-8 sm:h-9 w-8 sm:w-9 rounded-xl glass-card flex items-center justify-center text-slate-300 hover:text-white active:scale-95 shrink-0"
       >
         <i data-lucide="refresh-cw" class="w-4 h-4"></i>
       </button>
@@ -805,7 +806,7 @@
         type="button"
         aria-label="More toolbar controls"
         title="More tools"
-        class="md:hidden h-8 w-8 rounded-xl glass-card flex items-center justify-center text-slate-200 hover:text-white active:scale-95"
+        class="md:hidden h-8 w-8 rounded-xl glass-card flex items-center justify-center text-slate-200 hover:text-white active:scale-95 shrink-0"
       >
         <i data-lucide="ellipsis-vertical" class="w-4 h-4"></i>
       </button>
@@ -820,19 +821,19 @@
         <i data-lucide="mic" class="w-4 h-4 text-rose-300 shrink-0"></i>
         <span data-i18n="mic_voicemail_title">Microphone &amp; Voicemail</span>
       </button>
-      <button id="ovfPinsBtn" type="button" class="hidden w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:bg-white/10 flex items-center gap-2.5">
+      <button id="ovfPinsBtn" type="button" class="hidden w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:bg-white/10 items-center gap-2.5">
         <i data-lucide="pin" class="w-4 h-4 text-amber-300 shrink-0"></i>
         <span data-i18n="pinned_messages">Pinned Messages</span>
       </button>
-      <button id="ovfRolesBtn" type="button" class="hidden w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:bg-white/10 flex items-center gap-2.5">
+      <button id="ovfRolesBtn" type="button" class="hidden w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:bg-white/10 items-center gap-2.5">
         <i data-lucide="shield" class="w-4 h-4 text-violet-300 shrink-0"></i>
         <span data-i18n="roles_title">Roles &amp; Permissions</span>
       </button>
-      <button id="ovfStudioBtn" type="button" class="hidden w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:bg-white/10 flex items-center gap-2.5">
+      <button id="ovfStudioBtn" type="button" class="hidden w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:bg-white/10 items-center gap-2.5">
         <i data-lucide="sparkles" class="w-4 h-4 text-fuchsia-300 shrink-0"></i>
         <span data-i18n="emoji_sticker_studio">Emoji &amp; Sticker Studio</span>
       </button>
-      <button id="ovfMembersBtn" type="button" class="hidden w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:bg-white/10 flex items-center gap-2.5">
+      <button id="ovfMembersBtn" type="button" class="hidden w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:bg-white/10 items-center gap-2.5">
         <i data-lucide="users" class="w-4 h-4 text-emerald-300 shrink-0"></i>
         <span data-i18n="member_list">Member List</span>
       </button>
@@ -850,7 +851,7 @@
   <!-- PROXY / SETUP / INTENT DIAGNOSTIC BANNER -->
   <div
     id="setupBanner"
-    class="hidden px-3 sm:px-4 py-1.5 bg-amber-500/12 border-b border-amber-400/25 text-amber-200 text-[11px] sm:text-xs flex items-center justify-between gap-2 z-10 shrink-0"
+    class="hidden px-3 sm:px-4 py-1.5 bg-amber-500/12 border-b border-amber-400/25 text-amber-200 text-[11px] sm:text-xs items-center justify-between gap-2 z-10 shrink-0"
   >
     <div class="flex items-center gap-2 min-w-0">
       <i data-lucide="shield-alert" class="w-4 h-4 text-amber-300 shrink-0"></i>
@@ -893,7 +894,7 @@
     <!-- LEFT NAVIGATION DRAWER -->
     <aside
       id="navDrawer"
-      class="drawer-panel fixed md:static inset-y-0 left-0 z-40 w-[86vw] max-w-[355px] glass-surface border-r flex -translate-x-full md:translate-x-0 shrink-0"
+      class="drawer-panel fixed md:static inset-y-0 left-0 z-40 w-[86vw] max-w-[355px] md:max-w-none glass-surface border-r flex -translate-x-full md:translate-x-0 shrink-0"
     >
       <!-- Home, DMs, and Server Icon Rail -->
       <nav
@@ -920,7 +921,7 @@
           <i data-lucide="message-circle" class="w-5 h-5"></i>
           <span
             id="dmBadgeCount"
-            class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center border border-slate-950"
+            class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold items-center justify-center border border-slate-950"
           >
             0
           </span>
@@ -1008,7 +1009,7 @@
               <input id="ytSeekSlider" type="range" min="0" max="100" value="0" class="w-full h-1.5 accent-rose-500 cursor-pointer" />
 
               <div id="ytVolumeRow" class="flex items-center gap-2">
-                <button id="ytMuteBtn" type="button" title="Mute / Unmute" class="text-slate-300 hover:text-white shrink-0">
+                <button id="ytMuteBtn" type="button" title="Mute / Unmute" class="w-6 h-6 flex items-center justify-center text-slate-300 hover:text-white shrink-0">
                   <i id="ytVolumeIcon" data-lucide="volume-2" class="w-3.5 h-3.5"></i>
                 </button>
                 <input id="ytVolumeSlider" type="range" min="0" max="100" value="70" class="flex-1 h-1.5 accent-sky-400 cursor-pointer" />
@@ -1040,16 +1041,16 @@
               <p id="voiceDockChannelLabel" class="text-[10px] text-slate-300 truncate">Channel / Server</p>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-              <button id="voiceSelfMuteBtn" type="button" title="Toggle Bot Self-Mute" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200">
+              <button id="voiceSelfMuteBtn" type="button" title="Toggle Bot Self-Mute" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 inline-flex items-center justify-center">
                 <i data-lucide="mic" class="w-3.5 h-3.5"></i>
               </button>
-              <button id="voiceSelfDeafBtn" type="button" title="Toggle Bot Self-Deafen" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200">
+              <button id="voiceSelfDeafBtn" type="button" title="Toggle Bot Self-Deafen" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 inline-flex items-center justify-center">
                 <i data-lucide="headphones" class="w-3.5 h-3.5"></i>
               </button>
-              <button id="openVoiceModalBtn" type="button" title="Voice Room &amp; Moderation" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-sky-300">
+              <button id="openVoiceModalBtn" type="button" title="Voice Room &amp; Moderation" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-sky-300 inline-flex items-center justify-center">
                 <i data-lucide="users" class="w-3.5 h-3.5"></i>
               </button>
-              <button id="voiceDisconnectBtn" type="button" title="Disconnect from Voice" class="p-1.5 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 text-rose-200">
+              <button id="voiceDisconnectBtn" type="button" title="Disconnect from Voice" class="w-7 h-7 rounded-lg bg-rose-500/25 hover:bg-rose-500/40 text-rose-200 inline-flex items-center justify-center">
                 <i data-lucide="phone-off" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -1063,7 +1064,7 @@
         >
           <div class="flex items-center justify-between border-b border-white/10 pb-2">
             <span class="text-xs font-extrabold text-white" data-i18n="bot_presence_status">Bot Presence &amp; Status</span>
-            <button id="closePresenceBtn" type="button" class="text-slate-400 hover:text-white">
+            <button id="closePresenceBtn" type="button" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10">
               <i data-lucide="x" class="w-3.5 h-3.5"></i>
             </button>
           </div>
@@ -1114,10 +1115,10 @@
           </div>
 
           <div class="flex items-center gap-1.5">
-            <button id="applyPresenceBtn" type="button" class="flex-1 py-2 rounded-xl btn-accent text-xs font-bold" data-i18n="apply_status">
+            <button id="applyPresenceBtn" type="button" class="flex-1 py-2 rounded-xl btn-accent text-xs font-bold flex items-center justify-center" data-i18n="apply_status">
               Apply Status
             </button>
-            <button id="openProfileFromPresenceBtn" type="button" title="Customize Bot &amp; Profile" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200">
+            <button id="openProfileFromPresenceBtn" type="button" title="Customize Bot &amp; Profile" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 flex items-center justify-center shrink-0">
               <i data-lucide="user-cog" class="w-4 h-4"></i>
             </button>
           </div>
@@ -1167,7 +1168,7 @@
               id="gatewayToggleBtn"
               type="button"
               title="Connect / Disconnect Gateway"
-              class="h-8 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center gap-1.5 text-[11px] font-semibold text-slate-200 transition"
+              class="h-8 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-200 transition"
             >
               <span id="gatewayDot" class="w-2 h-2 rounded-full bg-rose-500"></span>
               <span id="gatewayLabel" class="hidden sm:inline">Off</span>
@@ -1193,7 +1194,7 @@
       <!-- Drag & Drop Overlay -->
       <div
         id="dragOverlay"
-        class="hidden absolute inset-3 z-30 rounded-3xl border-2 border-dashed border-sky-400/70 bg-slate-950/85 backdrop-blur-sm flex flex-col items-center justify-center gap-2 pointer-events-none animate-popIn"
+        class="hidden absolute inset-3 z-30 rounded-3xl border-2 border-dashed border-sky-400/70 bg-slate-950/85 backdrop-blur-sm flex-col items-center justify-center gap-2 pointer-events-none animate-popIn"
       >
         <div class="w-14 h-14 rounded-2xl btn-accent flex items-center justify-center">
           <i data-lucide="upload-cloud" class="w-7 h-7"></i>
@@ -1233,7 +1234,7 @@
                 <span id="homePresenceBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-500/20 text-slate-200 border border-white/15">
                   Invisible
                 </span>
-                <span id="homeOperatorBadge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/25 inline-flex items-center gap-1.5"></span>
+                <span id="homeOperatorBadge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/25 items-center gap-1.5"></span>
               </div>
               <p id="homeOperatorBioLine" class="hidden text-[11px] italic text-amber-200/85 truncate"></p>
               <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl" data-i18n="hero_description">
@@ -1246,7 +1247,7 @@
             <button
               id="homeConnectBtn"
               type="button"
-              class="px-3.5 py-2 rounded-2xl btn-accent text-xs font-bold flex items-center gap-1.5"
+              class="px-3.5 py-2 rounded-2xl btn-accent text-xs font-bold flex items-center justify-center gap-1.5"
             >
               <i data-lucide="radio" class="w-4 h-4"></i>
               <span data-i18n="toggle_gateway">Toggle Gateway</span>
@@ -1254,7 +1255,7 @@
             <button
               id="homePresenceBtn"
               type="button"
-              class="px-3 py-2 rounded-2xl glass-card text-xs font-bold text-slate-200 hover:text-white flex items-center gap-1.5"
+              class="px-3 py-2 rounded-2xl glass-card text-xs font-bold text-slate-200 hover:text-white flex items-center justify-center gap-1.5"
             >
               <i data-lucide="sparkles" class="w-4 h-4"></i>
               <span data-i18n="status_btn">Status</span>
@@ -1262,7 +1263,7 @@
             <button
               id="homeProfileBtn"
               type="button"
-              class="px-3 py-2 rounded-2xl glass-card text-xs font-bold text-slate-200 hover:text-white flex items-center gap-1.5"
+              class="px-3 py-2 rounded-2xl glass-card text-xs font-bold text-slate-200 hover:text-white flex items-center justify-center gap-1.5"
             >
               <i data-lucide="user-cog" class="w-4 h-4 text-amber-300"></i>
               <span data-i18n="customize_profile">Profiles</span>
@@ -1376,7 +1377,7 @@
       </section>
 
       <!-- CHAT & MODERATION FEED VIEW + RIGHT MEMBER LIST -->
-      <section id="chatView" class="hidden flex-1 flex min-h-0 relative overflow-hidden">
+      <section id="chatView" class="hidden flex-1 min-h-0 relative overflow-hidden">
 
         <!-- Chat Column -->
         <div class="flex-1 flex flex-col min-w-0 min-h-0 relative">
@@ -1384,7 +1385,7 @@
           <!-- Active DM Call Banner -->
           <div
             id="dmCallBanner"
-            class="hidden border-b border-emerald-400/25 bg-emerald-950/55 backdrop-blur-md px-3 sm:px-5 py-2 flex flex-wrap items-center justify-between gap-2 z-10 shrink-0 animate-slideDown"
+            class="hidden border-b border-emerald-400/25 bg-emerald-950/55 backdrop-blur-md px-3 sm:px-5 py-2 flex-wrap items-center justify-between gap-2 z-10 shrink-0 animate-slideDown"
           >
             <div class="flex items-center gap-2 min-w-0">
               <div class="relative shrink-0">
@@ -1398,23 +1399,23 @@
             </div>
 
             <div class="flex items-center gap-1.5 shrink-0">
-              <button id="dmCallAcceptBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold flex items-center gap-1">
+              <button id="dmCallAcceptBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold items-center justify-center gap-1">
                 <i data-lucide="phone" class="w-3.5 h-3.5"></i>
                 <span data-i18n="accept">Accept</span>
               </button>
-              <button id="dmCallDeclineBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1">
+              <button id="dmCallDeclineBtn" type="button" class="hidden px-2.5 py-1.5 rounded-xl bg-rose-500/80 hover:bg-rose-500 text-white text-xs font-bold items-center justify-center gap-1">
                 <i data-lucide="phone-off" class="w-3.5 h-3.5"></i>
                 <span data-i18n="decline">Decline</span>
               </button>
-              <button id="dmCallMuteBtn" type="button" class="px-2 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center gap-1">
+              <button id="dmCallMuteBtn" type="button" class="px-2 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold flex items-center justify-center gap-1">
                 <i id="dmCallMuteIcon" data-lucide="mic" class="w-3.5 h-3.5"></i>
                 <span id="dmCallMuteLabel" data-i18n="mute">Mute</span>
               </button>
-              <button id="dmCallVoicemailBtn" type="button" class="px-2 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 text-xs font-semibold flex items-center gap-1">
+              <button id="dmCallVoicemailBtn" type="button" class="px-2 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 text-xs font-semibold flex items-center justify-center gap-1">
                 <i data-lucide="voicemail" class="w-3.5 h-3.5"></i>
                 <span data-i18n="voicemail">Voicemail</span>
               </button>
-              <button id="dmCallEndBtn" type="button" class="px-2.5 py-1 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1">
+              <button id="dmCallEndBtn" type="button" class="px-2.5 py-1 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center gap-1">
                 <i data-lucide="phone-off" class="w-3.5 h-3.5"></i>
                 <span data-i18n="end_call">End</span>
               </button>
@@ -1424,7 +1425,7 @@
           <!-- Collapsible Moderation Search Drawer -->
           <div
             id="searchPanel"
-            class="hidden border-b border-white/10 glass-surface px-2.5 sm:px-6 py-2.5 space-y-2 z-10 animate-slideDown shrink-0"
+            class="hidden border-b border-white/10 glass-surface px-2.5 sm:px-5 py-2 space-y-2 z-10 animate-slideDown shrink-0"
           >
             <form id="searchForm" autocomplete="off" class="flex flex-wrap items-center gap-1.5 sm:gap-2">
               <div class="relative flex-1 min-w-[150px]">
@@ -1455,36 +1456,36 @@
               </select>
 
               <button id="runSearchBtn" type="submit" class="px-3 py-1.5 rounded-xl btn-accent text-xs font-bold shrink-0" data-i18n="find">Find</button>
-              <button id="closeSearchBtn" type="button" aria-label="Close search" class="p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">
+              <button id="closeSearchBtn" type="button" aria-label="Close search" class="w-7 h-7 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 shrink-0">
                 <i data-lucide="x" class="w-4 h-4"></i>
               </button>
             </form>
 
-            <div id="searchStatusLine" class="hidden text-[11px] text-slate-400 flex items-center justify-between"></div>
+            <div id="searchStatusLine" class="hidden text-[11px] text-slate-400 items-center justify-between"></div>
             <div id="searchResultsList" class="hidden max-h-52 overflow-y-auto space-y-1.5 pr-1"></div>
           </div>
 
           <!-- Independently Scrollable Message Feed Container + Floating Jump Button -->
           <div class="flex-1 min-h-0 relative flex flex-col overflow-hidden">
             <!-- Load Older History Pill (re-attached inside top of #messageFeed scroll flow) -->
-            <div id="loadHistoryWrap" class="hidden w-full flex items-center justify-center pt-0.5 pb-2 shrink-0">
+            <div id="loadHistoryWrap" class="hidden w-full items-center justify-center pt-0.5 pb-1.5 shrink-0">
               <button
                 id="loadHistoryBtn"
                 type="button"
-                class="px-3 py-1 rounded-full glass-card text-[10px] font-semibold text-slate-300 hover:text-white flex items-center gap-1.5 active:scale-95"
+                class="px-3 py-1 rounded-full glass-card text-[10px] font-semibold text-slate-300 hover:text-white flex items-center justify-center gap-1.5 active:scale-95"
               >
                 <i data-lucide="history" class="w-3 h-3 text-sky-300"></i>
                 <span data-i18n="load_older_messages">Load Older Messages</span>
               </button>
             </div>
 
-            <div id="messageFeed" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2 sm:px-5 py-2"></div>
+            <div id="messageFeed" class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2 sm:px-4 py-1.5"></div>
 
             <!-- Jump to Latest Floating Button (anchored inside feed wrapper so it never covers composer) -->
             <button
               id="jumpLatestBtn"
               type="button"
-              class="hidden absolute bottom-3 right-3 sm:right-5 z-20 px-3 py-1.5 rounded-full btn-accent text-[11px] font-bold flex items-center gap-1 shadow-xl animate-popIn"
+              class="hidden absolute bottom-2.5 right-2.5 sm:right-4 z-20 px-2.5 py-1 rounded-full btn-accent text-[11px] font-bold items-center justify-center gap-1 shadow-xl animate-popIn"
             >
               <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
               <span id="jumpLatestLabel" data-i18n="jump_to_latest">Jump to Latest</span>
@@ -1494,7 +1495,7 @@
           <!-- Reply Context Bar -->
           <div
             id="replyBar"
-            class="hidden mx-2 sm:mx-5 mb-1 px-3 py-1.5 rounded-2xl glass-card border-l-4 border-l-sky-400 flex items-center justify-between gap-2 animate-popIn shrink-0"
+            class="hidden mx-2 sm:mx-4 mb-1 px-2.5 py-1.5 rounded-xl glass-card border-l-4 border-l-sky-400 items-center justify-between gap-2 animate-popIn shrink-0"
           >
             <div class="min-w-0 flex items-center gap-2">
               <i data-lucide="corner-up-left" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
@@ -1503,7 +1504,7 @@
                 <p id="replySnippetLabel" class="text-[10px] text-slate-400 truncate"></p>
               </div>
             </div>
-            <button id="clearReplyBtn" type="button" aria-label="Cancel reply" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 shrink-0">
+            <button id="clearReplyBtn" type="button" aria-label="Cancel reply" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 shrink-0">
               <i data-lucide="x" class="w-3.5 h-3.5"></i>
             </button>
           </div>
@@ -1511,7 +1512,7 @@
           <!-- Multi-File Attachment Preview Bar -->
           <div
             id="attachmentBar"
-            class="hidden mx-2 sm:mx-5 mb-1.5 p-2 rounded-2xl glass-card space-y-1.5 animate-popIn shrink-0"
+            class="hidden mx-2 sm:mx-4 mb-1 p-2 rounded-2xl glass-card space-y-1.5 animate-popIn shrink-0"
           >
             <div class="flex items-center justify-between gap-2 px-1">
               <span id="attachmentSummaryText" class="text-[11px] font-bold text-slate-300">0 files attached</span>
@@ -1521,18 +1522,18 @@
           </div>
 
           <!-- Compact Mobile-Responsive Composer Wrapper -->
-          <div id="composerWrapper" class="relative px-2 sm:px-5 pt-0.5 shrink-0 z-10">
+          <div id="composerWrapper" class="relative px-2 sm:px-4 pt-1 shrink-0 z-10">
 
             <!-- @ Mention Autocomplete Popover -->
             <div
               id="mentionAutocomplete"
-              class="hidden absolute bottom-full left-2 right-2 sm:left-5 sm:right-5 mb-1.5 max-h-56 overflow-y-auto rounded-2xl glass-surface border border-white/15 shadow-2xl p-1.5 z-30 animate-menuReveal"
+              class="hidden absolute bottom-full left-2 right-2 sm:left-4 sm:right-4 mb-1.5 max-h-56 overflow-y-auto rounded-2xl glass-surface border border-white/15 shadow-2xl p-1.5 z-30 animate-menuReveal"
             ></div>
 
             <!-- Emoji & Sticker Picker Popover (Composer) -->
             <div
               id="expressionPicker"
-              class="hidden absolute bottom-full right-2 sm:right-5 mb-1.5 w-[calc(100vw-16px)] max-w-sm rounded-2xl glass-surface border border-white/15 shadow-2xl p-3 z-30 space-y-2 animate-menuReveal"
+              class="hidden absolute bottom-full right-2 sm:right-4 mb-1.5 w-[calc(100vw-16px)] max-w-sm rounded-2xl glass-surface border border-white/15 shadow-2xl p-3 z-30 space-y-2 animate-menuReveal"
             >
               <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
                 <div class="flex items-center gap-1">
@@ -1557,14 +1558,14 @@
             <form
               id="composerForm"
               autocomplete="off"
-              class="glass-card rounded-2xl px-1.5 sm:px-2.5 py-1 flex items-center gap-0.5 sm:gap-1.5 focus-within:border-white/25"
+              class="glass-card rounded-2xl px-1.5 sm:px-2 py-1 flex items-center gap-0.5 sm:gap-1 focus-within:border-white/25"
             >
               <input id="attachmentInput" type="file" multiple class="hidden" />
               <button
                 id="attachBtn"
                 type="button"
                 title="Attach files"
-                class="h-8 w-7 sm:h-9 sm:w-8 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 shrink-0"
+                class="h-8 w-8 sm:h-9 sm:w-9 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 shrink-0"
               >
                 <i data-lucide="paperclip" class="w-4 h-4"></i>
               </button>
@@ -1573,7 +1574,7 @@
                 id="mentionBtn"
                 type="button"
                 title="Mention @everyone, roles, or members"
-                class="h-8 w-7 sm:h-9 sm:w-8 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 shrink-0 font-mono text-sm font-bold"
+                class="h-8 w-8 sm:h-9 sm:w-9 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 shrink-0 font-mono text-sm font-bold leading-none"
               >
                 @
               </button>
@@ -1592,17 +1593,17 @@
                 data-bwignore="true"
                 data-form-type="other"
                 placeholder="Message..."
-                class="chat-composer-textarea flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none px-1.5 py-1.5 disabled:opacity-50"
+                class="chat-composer-textarea flex-1 min-w-0 bg-transparent text-[13px] sm:text-sm text-white placeholder-slate-400 focus:outline-none px-1 py-1.5 disabled:opacity-50"
               ></textarea>
 
-              <span id="charCounter" class="hidden sm:inline text-[10px] font-mono text-slate-500 shrink-0">0/2000</span>
+              <span id="charCounter" class="hidden sm:inline text-[10px] font-mono text-slate-500 shrink-0 px-0.5">0/2000</span>
 
               <button
                 id="voicemailQuickBtn"
                 type="button"
                 title="Record Voicemail / Voice Note"
                 data-i18n-title="record_voicemail"
-                class="h-8 w-7 sm:h-9 sm:w-8 rounded-xl text-rose-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 shrink-0"
+                class="h-8 w-8 sm:h-9 sm:w-9 rounded-xl text-rose-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 shrink-0"
               >
                 <i data-lucide="mic" class="w-4 h-4"></i>
               </button>
@@ -1611,7 +1612,7 @@
                 id="emojiPickerBtn"
                 type="button"
                 title="Emojis &amp; Stickers"
-                class="h-8 w-7 sm:h-9 sm:w-8 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 shrink-0"
+                class="h-8 w-8 sm:h-9 sm:w-9 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 shrink-0"
               >
                 <i data-lucide="smile" class="w-4 h-4"></i>
               </button>
@@ -1620,7 +1621,7 @@
                 id="sendBtn"
                 type="submit"
                 title="Send message"
-                class="h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-xl btn-accent flex items-center justify-center gap-1.5 text-xs font-bold shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
+                class="h-8 w-8 sm:h-9 sm:w-auto sm:px-3.5 rounded-xl btn-accent flex items-center justify-center gap-1.5 text-xs font-bold shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <i data-lucide="send" class="w-3.5 h-3.5"></i>
                 <span class="hidden sm:inline" data-i18n="send">Send</span>
@@ -1632,7 +1633,7 @@
         <!-- RIGHT SIDEBAR: GUILD MEMBER LIST WITH ROLES & GRADIENT ROLE COLORS -->
         <aside
           id="memberSidebar"
-          class="hidden w-[82vw] max-w-[280px] lg:w-64 xl:w-72 glass-surface border-l flex-col shrink-0 z-20 fixed lg:static inset-y-0 right-0"
+          class="hidden w-[82vw] max-w-[280px] lg:w-64 xl:w-72 glass-surface border-l flex-col shrink-0 z-40 lg:z-10 fixed lg:static inset-y-0 right-0"
         >
           <div class="h-12 sm:h-14 px-3.5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2 min-w-0">
@@ -1641,7 +1642,7 @@
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <span id="memberCountPill" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-slate-300 border border-white/10">0</span>
-              <button id="closeMemberSidebarBtn" type="button" class="lg:hidden p-1 rounded-lg text-slate-400 hover:text-white">
+              <button id="closeMemberSidebarBtn" type="button" class="lg:hidden w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10">
                 <i data-lucide="x" class="w-4 h-4"></i>
               </button>
             </div>
@@ -1692,7 +1693,7 @@
         id="mobProfileStatusBtn"
         type="button"
         title="Bot Status &amp; Gateway"
-        class="relative flex items-center gap-1.5 px-2 py-1 rounded-xl bg-white/5 border border-white/10"
+        class="relative flex items-center justify-center gap-1.5 px-2 py-1 rounded-xl bg-white/5 border border-white/10"
       >
         <img
           id="mobBotAvatarImg"
@@ -1725,7 +1726,7 @@
         <button type="button" data-react-tab="guild" class="react-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-white/10" data-i18n="this_server">This Server</button>
         <button type="button" data-react-tab="all" class="react-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-white/10" data-i18n="all_servers">All Servers</button>
       </div>
-      <button id="closeReactionPickerBtn" type="button" aria-label="Close reaction picker" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+      <button id="closeReactionPickerBtn" type="button" aria-label="Close reaction picker" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 shrink-0">
         <i data-lucide="x" class="w-3.5 h-3.5"></i>
       </button>
     </div>
@@ -1758,7 +1759,7 @@
   <div
     id="messageActionMenu"
     role="menu"
-    class="hidden fixed z-50 w-56 rounded-2xl glass-surface border border-white/15 shadow-2xl p-1.5 animate-menuReveal"
+    class="hidden fixed z-50 w-56 max-h-[calc(100dvh-20px)] overflow-y-auto rounded-2xl glass-surface border border-white/15 shadow-2xl p-1.5 animate-menuReveal"
   >
     <button id="actionReplyBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition">
       <i data-lucide="corner-up-left" class="w-4 h-4 text-emerald-400 shrink-0"></i>
@@ -1831,7 +1832,7 @@
     <div class="modal-dialog w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-3xl glass-surface border border-white/15 p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center">
+          <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center shrink-0">
             <i data-lucide="shield" class="w-4 h-4"></i>
           </div>
           <div>
@@ -1839,7 +1840,7 @@
             <p id="rolesModalSubtitle" class="text-[11px] text-slate-400">Inspect, create, edit, and assign solid &amp; gradient roles</p>
           </div>
         </div>
-        <button id="closeRolesModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">
+        <button id="closeRolesModalBtn" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -1868,7 +1869,7 @@
               <span class="text-[11px] text-slate-400">Primary</span>
               <input id="roleColorInput" type="color" value="#6366f1" class="w-8 h-6 bg-transparent cursor-pointer" />
             </div>
-            <div id="roleSecondaryWrap" class="hidden flex items-center gap-2 px-2.5 py-1 rounded-xl bg-black/45 border border-white/15">
+            <div id="roleSecondaryWrap" class="hidden items-center gap-2 px-2.5 py-1 rounded-xl bg-black/45 border border-white/15">
               <span class="text-[11px] text-slate-400">Secondary</span>
               <input id="roleSecondaryColorInput" type="color" value="#ec4899" class="w-8 h-6 bg-transparent cursor-pointer" />
             </div>
@@ -1922,7 +1923,7 @@
     <div class="modal-dialog w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-3xl glass-surface border border-white/15 p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center">
+          <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center shrink-0">
             <i data-lucide="sparkles" class="w-4 h-4"></i>
           </div>
           <div>
@@ -1930,7 +1931,7 @@
             <p class="text-[11px] text-slate-400">Auto-resizes uploads to Discord specs (256 KB emojis / 320×320 stickers)</p>
           </div>
         </div>
-        <button id="closeExpressionModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">
+        <button id="closeExpressionModalBtn" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -1983,7 +1984,7 @@
     <div class="modal-dialog w-full max-w-lg max-h-[88dvh] overflow-y-auto rounded-3xl glass-surface border border-white/15 p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
             <i data-lucide="volume-2" class="w-4 h-4"></i>
           </div>
           <div>
@@ -1991,7 +1992,7 @@
             <p id="voiceModalSub" class="text-[11px] text-slate-400">Live Voice Participants &amp; Moderation</p>
           </div>
         </div>
-        <button id="closeVoiceModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">
+        <button id="closeVoiceModalBtn" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -2013,7 +2014,7 @@
     <div class="modal-dialog w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-3xl glass-surface border border-white/15 p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center">
+          <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center shrink-0">
             <i data-lucide="mic" class="w-4 h-4"></i>
           </div>
           <div>
@@ -2021,7 +2022,7 @@
             <p class="text-[11px] text-slate-400" data-i18n="mic_voicemail_sub">Configure mic audio processing, test input levels, and send voicemails</p>
           </div>
         </div>
-        <button id="closeMicModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">
+        <button id="closeMicModalBtn" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -2073,11 +2074,11 @@
         <div class="space-y-2 pt-2 border-t border-white/10">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <button id="micTestToggleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/30 text-sky-100 text-xs font-bold flex items-center gap-1.5">
+              <button id="micTestToggleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/30 text-sky-100 text-xs font-bold flex items-center justify-center gap-1.5">
                 <i data-lucide="activity" class="w-3.5 h-3.5"></i>
                 <span id="micTestBtnLabel" data-i18n="test_mic">Test Microphone</span>
               </button>
-              <button id="micMuteToggleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 flex items-center gap-1.5">
+              <button id="micMuteToggleBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-slate-200 flex items-center justify-center gap-1.5">
                 <i id="micMuteIcon" data-lucide="mic" class="w-3.5 h-3.5"></i>
                 <span id="micMuteLabel" data-i18n="mute">Mute</span>
               </button>
@@ -2107,11 +2108,11 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button id="vmRecordBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5">
+          <button id="vmRecordBtn" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center justify-center gap-1.5">
             <i data-lucide="circle" class="w-3.5 h-3.5 fill-current"></i>
             <span id="vmRecordLabel" data-i18n="record_voicemail_btn">Record Voicemail</span>
           </button>
-          <button id="vmStopBtn" type="button" disabled class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold disabled:opacity-40 flex items-center gap-1.5">
+          <button id="vmStopBtn" type="button" disabled class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold disabled:opacity-40 flex items-center justify-center gap-1.5">
             <i data-lucide="square" class="w-3.5 h-3.5"></i>
             <span data-i18n="stop">Stop</span>
           </button>
@@ -2137,7 +2138,7 @@
     <div class="modal-dialog w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-3xl glass-surface border border-white/15 p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center">
+          <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center shrink-0">
             <i data-lucide="user-cog" class="w-4 h-4"></i>
           </div>
           <div>
@@ -2145,9 +2146,9 @@
             <p class="text-[11px] text-slate-400" data-i18n="profile_custom_sub">Customize your bot avatar, server nickname, and operator appearance</p>
           </div>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 shrink-0">
           <button id="openProfileInSettingsBtn" type="button" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-amber-200">Full Settings</button>
-          <button id="closeProfileModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">
+          <button id="closeProfileModalBtn" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
@@ -2237,7 +2238,7 @@
     <div class="modal-dialog w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-3xl glass-surface border border-white/15 p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-rose-600 flex items-center justify-center text-white">
+          <div class="w-9 h-9 rounded-xl bg-rose-600 flex items-center justify-center text-white shrink-0">
             <i data-lucide="youtube" class="w-5 h-5"></i>
           </div>
           <div>
@@ -2245,7 +2246,7 @@
             <p class="text-[11px] text-slate-400" data-i18n="yt_modal_sub">Official Google Identity Services OAuth 2.0 + YouTube Data API v3</p>
           </div>
         </div>
-        <button id="closeYoutubeModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">
+        <button id="closeYoutubeModalBtn" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -2289,7 +2290,7 @@
     <div class="modal-dialog w-full max-w-2xl max-h-[88dvh] overflow-y-auto rounded-3xl glass-surface border border-white/15 p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center">
+          <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center shrink-0">
             <i data-lucide="pin" class="w-4 h-4"></i>
           </div>
           <div>
@@ -2297,7 +2298,7 @@
             <p id="pinsModalSub" class="text-[11px] text-slate-400">Rich embeds, media, links, and formatting preserved</p>
           </div>
         </div>
-        <button id="closePinsModalBtn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10">
+        <button id="closePinsModalBtn" type="button" class="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -2313,7 +2314,7 @@
     <div class="modal-dialog w-full max-w-2xl max-h-[88dvh] overflow-y-auto rounded-3xl glass-surface border border-white/15 p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center">
+          <div class="w-9 h-9 rounded-xl btn-accent flex items-center justify-center shrink-0">
             <i data-lucide="file-text" class="w-4 h-4"></i>
           </div>
           <div>
@@ -2321,7 +2322,7 @@
             <p id="infoModalSubtitle" class="text-[11px] text-slate-400">Descriptions, metadata &amp; pinned messages</p>
           </div>
         </div>
-        <button id="closeInfoModalBtn" type="button" aria-label="Close info modal" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition">
+        <button id="closeInfoModalBtn" type="button" aria-label="Close info modal" class="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -2341,7 +2342,7 @@
           <a id="lightboxOpenOriginal" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl glass-card text-xs font-semibold text-sky-300 hover:text-white" data-i18n="open_original">
             Open Original
           </a>
-          <button id="closeLightboxBtn" type="button" class="p-2 rounded-xl glass-card text-slate-300 hover:text-white">
+          <button id="closeLightboxBtn" type="button" class="w-8 h-8 rounded-xl glass-card flex items-center justify-center text-slate-300 hover:text-white">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
@@ -2358,12 +2359,12 @@
     <div class="modal-dialog w-full max-w-md rounded-3xl glass-surface border border-white/15 p-4 sm:p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-400/25 flex items-center justify-center text-rose-300">
+          <div class="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-400/25 flex items-center justify-center text-rose-300 shrink-0">
             <i data-lucide="shield-alert" class="w-4 h-4"></i>
           </div>
           <h3 id="modModalTitle" class="text-base font-extrabold text-white">Moderation Action</h3>
         </div>
-        <button id="closeModModalBtn" type="button" aria-label="Close moderation modal" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition">
+        <button id="closeModModalBtn" type="button" aria-label="Close moderation modal" class="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -2420,7 +2421,7 @@
             <p class="text-[11px] text-slate-400 truncate" data-i18n="settings_subtitle">Stored locally in your browser — changes apply live and persist</p>
           </div>
         </div>
-        <button id="closeSettingsBtn" type="button" aria-label="Close settings" class="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
+        <button id="closeSettingsBtn" type="button" aria-label="Close settings" class="w-8 h-8 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 transition shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -2823,25 +2824,25 @@
               <div class="space-y-1">
                 <div class="flex items-center justify-between text-xs">
                   <label for="msgSpacingSlider" class="font-semibold text-slate-200">Message Spacing</label>
-                  <span id="msgSpacingLabel" class="font-mono text-sky-300">8px</span>
+                  <span id="msgSpacingLabel" class="font-mono text-sky-300">5px</span>
                 </div>
-                <input id="msgSpacingSlider" type="range" min="2" max="18" value="8" class="w-full h-1.5 accent-sky-400 cursor-pointer" />
+                <input id="msgSpacingSlider" type="range" min="2" max="16" value="5" class="w-full h-1.5 accent-sky-400 cursor-pointer" />
               </div>
 
               <div class="space-y-1">
                 <div class="flex items-center justify-between text-xs">
                   <label for="avatarSizeSlider" class="font-semibold text-slate-200">Avatar Size</label>
-                  <span id="avatarSizeLabel" class="font-mono text-sky-300">34px</span>
+                  <span id="avatarSizeLabel" class="font-mono text-sky-300">30px</span>
                 </div>
-                <input id="avatarSizeSlider" type="range" min="24" max="44" step="2" value="34" class="w-full h-1.5 accent-sky-400 cursor-pointer" />
+                <input id="avatarSizeSlider" type="range" min="22" max="42" step="2" value="30" class="w-full h-1.5 accent-sky-400 cursor-pointer" />
               </div>
 
               <div class="space-y-1">
                 <div class="flex items-center justify-between text-xs">
                   <label for="cornerRadiusSlider" class="font-semibold text-slate-200">Rounded Corners</label>
-                  <span id="cornerRadiusLabel" class="font-mono text-amber-300">16px</span>
+                  <span id="cornerRadiusLabel" class="font-mono text-amber-300">14px</span>
                 </div>
-                <input id="cornerRadiusSlider" type="range" min="4" max="24" value="16" class="w-full h-1.5 accent-amber-400 cursor-pointer" />
+                <input id="cornerRadiusSlider" type="range" min="4" max="24" value="14" class="w-full h-1.5 accent-amber-400 cursor-pointer" />
               </div>
 
               <div class="space-y-1">
@@ -2964,7 +2965,7 @@
 
             <div class="space-y-2 pt-1 border-t border-white/10">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <button id="setMicTestBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/30 text-sky-100 text-xs font-bold flex items-center gap-1.5">
+                <button id="setMicTestBtn" type="button" class="px-3 py-1.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/30 text-sky-100 text-xs font-bold flex items-center justify-center gap-1.5">
                   <i data-lucide="activity" class="w-3.5 h-3.5"></i>
                   <span id="setMicTestLabel">Test Microphone</span>
                 </button>
@@ -3138,6 +3139,12 @@
       deepspace:    { primary: '#38bdf8', secondary: '#2563eb', bgBase: '#050914', panelBg: '#0a1224', bubbleBg: '#101c36', borderColor: '#ffffff', pattern: 'none' },
       lunar:        { primary: '#7dd3fc', secondary: '#f472b6', bgBase: '#070a18', panelBg: '#0d1228', bubbleBg: '#151c3c', borderColor: '#ffffff', pattern: 'seigaiha' },
       forest:       { primary: '#34d399', secondary: '#fbbf24', bgBase: '#060d0a', panelBg: '#0a1812', bubbleBg: '#10241c', borderColor: '#ffffff', pattern: 'none' },
+    };
+
+    const DENSITY_PRESETS = {
+      compact:     { gap: 3, padY: 5,  padX: 8,  subPadY: 1,   avatar: 26 },
+      comfortable: { gap: 5, padY: 7,  padX: 9,  subPadY: 1.5, avatar: 30 },
+      spacious:    { gap: 9, padY: 10, padX: 12, subPadY: 3,   avatar: 34 },
     };
 
     const FONT_FAMILIES = {
@@ -3622,9 +3629,9 @@
       sidebarStyle: 'glass',
       toolbarStyle: 'glass',
       sidebarWidth: 320,
-      msgSpacing: 8,
-      avatarSize: 34,
-      cornerRadius: 16,
+      msgSpacing: 5,
+      avatarSize: 30,
+      cornerRadius: 14,
       borderIntensity: 22,
       showHeaderSub: true,
       showRoleBadges: true,
@@ -4426,18 +4433,24 @@
       root.style.setProperty('--pattern-size', patCss.size);
       root.style.setProperty('--pattern-opacity', String(Math.max(0, Math.min(1.5, (Number(p.patternOpacity ?? 100)) / 100))));
 
-      root.setAttribute('data-density', p.density || 'comfortable');
+      const densityKey = DENSITY_PRESETS[p.density] ? p.density : 'comfortable';
+      const dPreset = DENSITY_PRESETS[densityKey];
+      root.setAttribute('data-density', densityKey);
+      root.style.setProperty('--msg-card-pad-y', `${dPreset.padY}px`);
+      root.style.setProperty('--msg-card-pad-x', `${dPreset.padX}px`);
+      root.style.setProperty('--submsg-pad-y', `${dPreset.subPadY}px`);
+
       root.style.setProperty('--font-ui', FONT_FAMILIES[p.fontFamily] || FONT_FAMILIES.jakarta);
       const baseFs = Number(p.fontSize) || 14;
       root.style.setProperty('--ui-font-size', `${baseFs}px`);
-      root.style.setProperty('--msg-font-size', `${Math.max(11.5, baseFs - 0.5)}px`);
+      root.style.setProperty('--msg-font-size', `${Math.max(11, baseFs - 1.5)}px`);
 
       root.style.setProperty('--sidebar-width', `${Number(p.sidebarWidth) || 320}px`);
-      root.style.setProperty('--msg-gap', `${Number(p.msgSpacing ?? 8)}px`);
-      root.style.setProperty('--avatar-size', `${Number(p.avatarSize) || 34}px`);
-      const rad = Number(p.cornerRadius ?? 16);
+      root.style.setProperty('--msg-gap', `${Number(p.msgSpacing ?? dPreset.gap)}px`);
+      root.style.setProperty('--avatar-size', `${Number(p.avatarSize) || dPreset.avatar}px`);
+      const rad = Number(p.cornerRadius ?? 14);
       root.style.setProperty('--radius-card', `${rad}px`);
-      root.style.setProperty('--radius-control', `${Math.max(6, Math.round(rad * 0.75))}px`);
+      root.style.setProperty('--radius-control', `${Math.max(6, Math.min(12, Math.round(rad * 0.78)))}px`);
 
       document.body.setAttribute('data-sidebar-style', p.sidebarStyle || 'glass');
       document.body.setAttribute('data-toolbar-style', p.toolbarStyle || 'glass');
@@ -4603,8 +4616,10 @@
         lbl.textContent = hasAlias ? state.operatorAlias.trim() : 'Operator';
         dom.homeOperatorBadge.appendChild(lbl);
         dom.homeOperatorBadge.classList.remove('hidden');
+        dom.homeOperatorBadge.classList.add('inline-flex');
       } else {
         dom.homeOperatorBadge.classList.add('hidden');
+        dom.homeOperatorBadge.classList.remove('inline-flex');
       }
 
       if (state.prefs.operatorBio && state.prefs.operatorBio.trim()) {
@@ -4871,7 +4886,7 @@
       const roles = getMemberSortedRoles(member);
       if (!roles.length) return null;
       const wrap = document.createElement('div');
-      wrap.className = 'msg-role-strip flex flex-wrap items-center gap-1 mt-0.5';
+      wrap.className = 'msg-role-strip flex flex-wrap items-center gap-1 mt-0.5 mb-0.5';
 
       let expanded = false;
       const renderChips = () => {
@@ -4881,7 +4896,7 @@
         if (roles.length > maxVisible) {
           const toggle = document.createElement('button');
           toggle.type = 'button';
-          toggle.className = 'px-1.5 py-0.5 rounded-full text-[9.5px] font-mono bg-white/10 hover:bg-white/20 text-slate-300';
+          toggle.className = 'px-1.5 py-0.5 rounded-full text-[9px] font-mono bg-white/10 hover:bg-white/20 text-slate-300';
           toggle.textContent = expanded ? '−' : `+${roles.length - maxVisible}`;
           toggle.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -5097,18 +5112,23 @@
       if (!hasToken && !hasProxy) {
         dom.setupBannerText.textContent = 'Add your Bot Token and Cloudflare Worker Proxy URL (ending in /v10) in Settings.';
         dom.setupBanner.classList.remove('hidden');
+        dom.setupBanner.classList.add('flex');
       } else if (!hasProxy) {
         dom.setupBannerText.textContent = 'Worker Proxy URL is empty — direct browser requests to Discord REST may be blocked by CORS.';
         dom.setupBanner.classList.remove('hidden');
+        dom.setupBanner.classList.add('flex');
       } else if (!hasToken) {
         dom.setupBannerText.textContent = 'Bot Token is not set — open Settings to connect.';
         dom.setupBanner.classList.remove('hidden');
+        dom.setupBanner.classList.add('flex');
       } else if (state.intentError4014) {
         dom.setupBannerText.textContent = 'Gateway rejected privileged intents (4014). Enable & Save Privileged Intents in Discord Developer Portal, or connect in Safe Mode.';
         dom.bannerSafeConnectBtn.classList.remove('hidden');
         dom.setupBanner.classList.remove('hidden');
+        dom.setupBanner.classList.add('flex');
       } else {
         dom.setupBanner.classList.add('hidden');
+        dom.setupBanner.classList.remove('flex');
       }
     }
 
@@ -5146,7 +5166,7 @@
         return;
       }
       el.style.height = 'auto';
-      el.style.height = `${Math.min(el.scrollHeight, 104)}px`;
+      el.style.height = `${Math.min(el.scrollHeight, 96)}px`;
     }
 
     function openMobileDrawer() {
@@ -5661,9 +5681,9 @@
               state.activeChannel = d;
               if (d.rate_limit_per_user > 0) {
                 dom.slowmodeHeaderText.textContent = `${d.rate_limit_per_user}s`;
-                dom.slowmodeHeaderBadge.classList.remove('hidden');
+                dom.slowmodeHeaderBadge.classList.add('sm:inline-flex');
               } else {
-                dom.slowmodeHeaderBadge.classList.add('hidden');
+                dom.slowmodeHeaderBadge.classList.remove('sm:inline-flex');
               }
             }
           }
@@ -5754,6 +5774,7 @@
             if (!wasAtBottom) {
               dom.jumpLatestLabel.textContent = t('new_messages_arrow');
               dom.jumpLatestBtn.classList.remove('hidden');
+              dom.jumpLatestBtn.classList.add('flex');
             }
           }
         } else if (!isFromSelf) {
@@ -5785,6 +5806,7 @@
         if (!wasAtBottom) {
           dom.jumpLatestLabel.textContent = t('new_messages_arrow');
           dom.jumpLatestBtn.classList.remove('hidden');
+          dom.jumpLatestBtn.classList.add('flex');
         }
         if (isMention && !isFromSelf) {
           playNotificationChime();
@@ -5979,10 +6001,10 @@
     }
 
     function updateVoiceDockButtons() {
-      dom.voiceSelfMuteBtn.className = `p-1.5 rounded-lg transition ${
+      dom.voiceSelfMuteBtn.className = `w-7 h-7 rounded-lg inline-flex items-center justify-center transition ${
         state.activeVoice.selfMute ? 'bg-rose-500/30 text-rose-200' : 'bg-white/10 hover:bg-white/20 text-slate-200'
       }`;
-      dom.voiceSelfDeafBtn.className = `p-1.5 rounded-lg transition ${
+      dom.voiceSelfDeafBtn.className = `w-7 h-7 rounded-lg inline-flex items-center justify-center transition ${
         state.activeVoice.selfDeaf ? 'bg-rose-500/30 text-rose-200' : 'bg-white/10 hover:bg-white/20 text-slate-200'
       }`;
     }
@@ -6361,17 +6383,23 @@
       const st = state.dmCall.status;
       if (st === 'idle') {
         dom.dmCallBanner.classList.add('hidden');
+        dom.dmCallBanner.classList.remove('flex');
         return;
       }
       dom.dmCallBanner.classList.remove('hidden');
+      dom.dmCallBanner.classList.add('flex');
       const peer = state.dmCall.peerUser || state.activeDm?.recipient;
       dom.dmCallPeerAvatar.src = getAvatarUrl(peer);
       dom.dmCallPeerName.textContent = peer ? getDisplayName(peer) : 'DM Voice Call';
 
       dom.dmCallAcceptBtn.classList.toggle('hidden', st !== 'incoming');
+      dom.dmCallAcceptBtn.classList.toggle('flex', st === 'incoming');
       dom.dmCallDeclineBtn.classList.toggle('hidden', st !== 'incoming');
+      dom.dmCallDeclineBtn.classList.toggle('flex', st === 'incoming');
       dom.dmCallMuteBtn.classList.toggle('hidden', st === 'incoming');
+      dom.dmCallMuteBtn.classList.toggle('flex', st !== 'incoming');
       dom.dmCallEndBtn.classList.toggle('hidden', st === 'incoming');
+      dom.dmCallEndBtn.classList.toggle('flex', st !== 'incoming');
       dom.dmCallStatusPulse.classList.toggle('hidden', st === 'connected');
 
       if (st === 'outgoing') {
@@ -6384,7 +6412,9 @@
       }
 
       dom.dmCallMuteLabel.textContent = state.dmCall.muted ? t('unmute') : t('mute');
-      dom.dmCallMuteBtn.className = `px-2 py-1 rounded-xl text-xs font-semibold flex items-center gap-1 ${
+      dom.dmCallMuteBtn.className = `px-2 py-1 rounded-xl text-xs font-semibold items-center justify-center gap-1 ${
+        st === 'incoming' ? 'hidden' : 'flex'
+      } ${
         state.dmCall.muted ? 'bg-rose-500/35 text-rose-100' : 'bg-white/10 hover:bg-white/20 text-white'
       }`;
       lucide.createIcons({ root: dom.dmCallBanner });
@@ -6968,15 +6998,11 @@
     }
 
     function toggleGuildHeaderButtons(showGuild, showDm = false) {
-      dom.openRolesBtn.classList.toggle('hidden', !showGuild);
       dom.openRolesBtn.classList.toggle('md:flex', showGuild);
-      dom.openExpressionsBtn.classList.toggle('hidden', !showGuild);
       dom.openExpressionsBtn.classList.toggle('md:flex', showGuild);
-      dom.toggleMemberListBtn.classList.toggle('hidden', !showGuild);
       dom.toggleMemberListBtn.classList.toggle('md:flex', showGuild);
 
       const showPins = showGuild || showDm;
-      dom.openPinsBtn.classList.toggle('hidden', !showPins);
       dom.openPinsBtn.classList.toggle('md:flex', showPins);
 
       dom.openDmCallBtn.classList.toggle('hidden', !showDm);
@@ -7016,6 +7042,7 @@
 
       dom.homeView.classList.remove('hidden');
       dom.chatView.classList.add('hidden');
+      dom.chatView.classList.remove('flex');
 
       setHeaderIcon('ghost');
       dom.headerChannelName.textContent = t('home_overview');
@@ -7023,7 +7050,7 @@
         ? `Logged in as ${state.botUser.global_name || state.botUser.username}`
         : t('connect_subtitle');
       dom.nsfwHeaderBadge.classList.add('hidden');
-      dom.slowmodeHeaderBadge.classList.add('hidden');
+      dom.slowmodeHeaderBadge.classList.remove('sm:inline-flex');
 
       dom.sidebarGuildTitle.textContent = t('home');
       dom.botPermSummary.textContent = 'DASHBOARD';
@@ -7126,8 +7153,10 @@
       if (dmUnreadCount > 0) {
         dom.dmBadgeCount.textContent = dmUnreadCount > 9 ? '9+' : String(dmUnreadCount);
         dom.dmBadgeCount.classList.remove('hidden');
+        dom.dmBadgeCount.classList.add('flex');
       } else {
         dom.dmBadgeCount.classList.add('hidden');
+        dom.dmBadgeCount.classList.remove('flex');
       }
     }
 
@@ -7213,12 +7242,14 @@
       else {
         dom.homeView.classList.add('hidden');
         dom.chatView.classList.remove('hidden');
+        dom.chatView.classList.add('flex');
         setHeaderIcon('message-circle');
         dom.headerChannelName.textContent = t('direct_messages');
         dom.headerGuildName.textContent = 'Open a DM by User ID in the sidebar';
         dom.nsfwHeaderBadge.classList.add('hidden');
-        dom.slowmodeHeaderBadge.classList.add('hidden');
+        dom.slowmodeHeaderBadge.classList.remove('sm:inline-flex');
         dom.loadHistoryWrap.classList.add('hidden');
+        dom.loadHistoryWrap.classList.remove('flex');
         dom.messageFeed.innerHTML = '<div class="h-full flex flex-col items-center justify-center text-center px-6 py-10"><p class="text-xs text-slate-400">Open a DM thread from the sidebar or message actions.</p></div>';
         updateComposerPermissionState(false, 'Open a DM thread first...');
       }
@@ -7286,12 +7317,13 @@
 
       dom.homeView.classList.add('hidden');
       dom.chatView.classList.remove('hidden');
+      dom.chatView.classList.add('flex');
 
       setHeaderIcon('at-sign');
       dom.headerChannelName.textContent = getDisplayName(dmRecord.recipient);
       dom.headerGuildName.textContent = `Direct Message • User ID ${dmRecord.recipient.id}`;
       dom.nsfwHeaderBadge.classList.add('hidden');
-      dom.slowmodeHeaderBadge.classList.add('hidden');
+      dom.slowmodeHeaderBadge.classList.remove('sm:inline-flex');
       updateComposerPermissionState(true, '');
       updateComposerPlaceholder();
 
@@ -7548,6 +7580,7 @@
 
       dom.homeView.classList.add('hidden');
       dom.chatView.classList.remove('hidden');
+      dom.chatView.classList.add('flex');
 
       setHeaderIcon('hash');
       dom.sidebarGuildTitle.textContent = guild.name;
@@ -7843,9 +7876,9 @@
       dom.nsfwHeaderBadge.classList.toggle('hidden', !channel.nsfw);
       if (channel.rate_limit_per_user && channel.rate_limit_per_user > 0) {
         dom.slowmodeHeaderText.textContent = `${channel.rate_limit_per_user}s`;
-        dom.slowmodeHeaderBadge.classList.remove('hidden');
+        dom.slowmodeHeaderBadge.classList.add('sm:inline-flex');
       } else {
-        dom.slowmodeHeaderBadge.classList.add('hidden');
+        dom.slowmodeHeaderBadge.classList.remove('sm:inline-flex');
       }
 
       const canSend = hasPerm(PERMS.SEND_MESSAGES, true);
@@ -8075,7 +8108,9 @@
       state.hasMoreHistory = true;
       if (dom.loadHistoryWrap.parentElement === dom.messageFeed) dom.loadHistoryWrap.remove();
       dom.loadHistoryWrap.classList.add('hidden');
+      dom.loadHistoryWrap.classList.remove('flex');
       dom.jumpLatestBtn.classList.add('hidden');
+      dom.jumpLatestBtn.classList.remove('flex');
       dom.jumpLatestLabel.textContent = t('jump_to_latest');
       dom.messageFeed.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-400">Fetching chat history...</div>';
       try {
@@ -8143,7 +8178,7 @@
     function buildEmbedElement(embed) {
       const card = document.createElement('div');
       const hexColor = typeof embed.color === 'number' ? `#${embed.color.toString(16).padStart(6, '0')}` : 'var(--color-primary)';
-      card.className = 'mt-1.5 rounded-2xl bg-black/35 border border-white/10 p-2.5 sm:p-3 max-w-full sm:max-w-xl space-y-1.5 overflow-hidden';
+      card.className = 'mt-1 rounded-xl bg-black/35 border border-white/10 p-2 sm:p-2.5 max-w-full sm:max-w-xl space-y-1 overflow-hidden';
       card.style.borderLeft = `4px solid ${hexColor}`;
 
       const mainCol = document.createElement('div');
@@ -8186,7 +8221,7 @@
 
       if (embed.description) {
         const descEl = document.createElement('div');
-        descEl.className = 'msg-content text-xs text-slate-300 leading-relaxed break-words';
+        descEl.className = 'msg-content text-slate-300 leading-relaxed break-words';
         descEl.innerHTML = formatMessageBody(embed.description);
         mainCol.appendChild(descEl);
       }
@@ -8217,7 +8252,7 @@
         thumb.src = thumbUrl;
         thumb.alt = 'Embed thumbnail';
         thumb.loading = 'lazy';
-        thumb.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-white/10 shrink-0 cursor-zoom-in bg-black/40';
+        thumb.className = 'w-12 h-12 sm:w-16 sm:h-16 rounded-xl object-cover border border-white/10 shrink-0 cursor-zoom-in bg-black/40';
         thumb.addEventListener('click', () => openLightbox(thumbUrl, embed.title || 'Embed Thumbnail'));
         topFlex.appendChild(thumb);
         card.appendChild(topFlex);
@@ -8226,12 +8261,12 @@
       } else if (thumbUrl) {
         card.style.display = 'inline-block';
         card.style.width = 'fit-content';
-        card.className = 'mt-1.5 rounded-2xl bg-black/35 border border-white/10 p-1.5 max-w-full overflow-hidden';
+        card.className = 'mt-1 rounded-xl bg-black/35 border border-white/10 p-1.5 max-w-full overflow-hidden';
         const mediaImg = document.createElement('img');
         mediaImg.src = thumbUrl;
         mediaImg.alt = 'Embed media';
         mediaImg.loading = 'lazy';
-        mediaImg.className = 'max-w-[220px] sm:max-w-xs max-h-56 rounded-xl object-contain cursor-zoom-in bg-black/30';
+        mediaImg.className = 'max-w-[200px] sm:max-w-xs max-h-48 rounded-xl object-contain cursor-zoom-in bg-black/30';
         mediaImg.addEventListener('click', () => openLightbox(thumbUrl, 'Embed Media'));
         card.appendChild(mediaImg);
       }
@@ -8242,7 +8277,7 @@
         img.src = imgUrl;
         img.alt = 'Embed image';
         img.loading = 'lazy';
-        img.className = 'max-w-full max-h-64 rounded-xl object-contain border border-white/10 cursor-zoom-in bg-black/40';
+        img.className = 'max-w-full max-h-56 rounded-xl object-contain border border-white/10 cursor-zoom-in bg-black/40';
         img.addEventListener('click', () => openLightbox(imgUrl, embed.title || 'Embed Image'));
         card.appendChild(img);
       }
@@ -8264,7 +8299,7 @@
 
     function buildAttachmentsElement(attachments) {
       const attBox = document.createElement('div');
-      attBox.className = 'mt-1.5 flex flex-col gap-1.5 max-w-full';
+      attBox.className = 'mt-1 flex flex-col gap-1.5 max-w-full';
 
       attachments.forEach((att) => {
         const url = safeUrl(att.url);
@@ -8280,13 +8315,13 @@
           img.src = url;
           img.alt = name;
           img.loading = 'lazy';
-          img.className = 'max-w-full sm:max-w-xs max-h-56 sm:max-h-64 rounded-2xl object-contain border border-white/15 bg-black/30 cursor-zoom-in';
+          img.className = 'max-w-[240px] sm:max-w-xs max-h-48 sm:max-h-60 rounded-xl object-contain border border-white/15 bg-black/30 cursor-zoom-in';
           img.addEventListener('click', () => openLightbox(url, name));
           attBox.appendChild(img);
         } else if (isAudio) {
           const wrap = document.createElement('div');
-          wrap.className = 'p-2 rounded-xl bg-black/35 border border-white/10 max-w-full sm:max-w-sm space-y-1';
-          wrap.innerHTML = `<p class="text-[11px] font-mono text-slate-200 truncate">${escapeHtml(name)} (${formatBytes(att.size)})</p>`;
+          wrap.className = 'p-1.5 rounded-xl bg-black/35 border border-white/10 w-full max-w-[260px] sm:max-w-sm space-y-1';
+          wrap.innerHTML = `<p class="text-[10.5px] font-mono text-slate-200 truncate">${escapeHtml(name)} (${formatBytes(att.size)})</p>`;
           const aud = document.createElement('audio');
           aud.src = url;
           aud.controls = true;
@@ -8298,7 +8333,7 @@
           vid.src = url;
           vid.controls = true;
           vid.preload = 'metadata';
-          vid.className = 'max-w-full sm:max-w-sm max-h-56 sm:max-h-64 rounded-2xl border border-white/15 bg-black';
+          vid.className = 'max-w-full sm:max-w-sm max-h-52 sm:max-h-60 rounded-xl border border-white/15 bg-black';
           attBox.appendChild(vid);
         } else {
           const card = document.createElement('a');
@@ -8332,7 +8367,7 @@
           img.alt = st.name || 'Sticker';
           img.title = st.name || 'Sticker';
           img.loading = 'lazy';
-          img.className = 'w-24 h-24 sm:w-28 sm:h-28 object-contain rounded-xl cursor-zoom-in';
+          img.className = 'w-16 h-16 sm:w-24 sm:h-24 object-contain rounded-xl cursor-zoom-in';
           img.onerror = () => {
             if (img.src !== urls.fallback) img.src = urls.fallback;
           };
@@ -8621,7 +8656,7 @@
         const addBtn = document.createElement('button');
         addBtn.type = 'button';
         addBtn.title = 'Add reaction';
-        addBtn.className = 'msg-quick-react-btn px-1.5 py-0.5 rounded-lg text-[11px] bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition';
+        addBtn.className = 'msg-quick-react-btn h-6 px-1.5 rounded-lg text-[11px] bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition';
         addBtn.innerHTML = '<i data-lucide="smile-plus" class="w-3 h-3"></i>';
         addBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -8664,7 +8699,7 @@
       const sub = document.createElement('div');
       sub.id = `msg-${msg.id}`;
       const isMention = isMessageMentioningMe(msg);
-      sub.className = `sub-msg-row group relative rounded-lg px-1.5 -mx-1.5 flex items-start justify-between gap-1.5 ${
+      sub.className = `sub-msg-row group relative rounded-lg px-1.5 -mx-1.5 flex items-center justify-between gap-1.5 ${
         !isClusterHead && isMention ? 'border-l-2 border-l-amber-400 bg-amber-500/10' : ''
       }`;
 
@@ -8746,46 +8781,47 @@
         contentCol.appendChild(placeholder);
       }
 
-      const rightControls = document.createElement('div');
-      rightControls.className = 'flex items-center gap-0.5 shrink-0 pt-0.5';
-
-      if (!isClusterHead && msg.timestamp) {
-        const subTime = document.createElement('span');
-        subTime.className = 'msg-timestamp hidden sm:inline text-[10px] font-mono text-slate-500 opacity-0 group-hover:opacity-100 transition mr-0.5';
-        subTime.textContent = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        rightControls.appendChild(subTime);
-      }
-
-      const canReact = state.viewMode === 'dm' || hasPerm(PERMS.ADD_REACTIONS, true);
-      if (canReact) {
-        const reactBtn = document.createElement('button');
-        reactBtn.type = 'button';
-        reactBtn.title = 'Add reaction';
-        reactBtn.setAttribute('aria-label', 'Add reaction');
-        reactBtn.className = 'msg-quick-react-btn h-5 w-5 sm:h-6 sm:w-6 rounded-md text-slate-400/80 hover:text-amber-300 hover:bg-white/10 flex items-center justify-center transition active:scale-95 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100';
-        reactBtn.innerHTML = '<i data-lucide="smile-plus" class="w-3.5 h-3.5"></i>';
-        reactBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openReactionPicker(reactBtn, msg);
-        });
-        rightControls.appendChild(reactBtn);
-      }
-
-      const moreBtn = document.createElement('button');
-      moreBtn.type = 'button';
-      moreBtn.setAttribute('aria-label', 'Message actions');
-      moreBtn.className = `h-5 w-5 sm:h-6 sm:w-6 rounded-md text-slate-400/80 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 ${
-        isClusterHead ? '' : 'sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100'
-      }`;
-      moreBtn.innerHTML = '<i data-lucide="more-horizontal" class="w-3.5 h-3.5"></i>';
-      moreBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openMessageActionMenu(moreBtn, msg);
-      });
-      rightControls.appendChild(moreBtn);
-
       sub.appendChild(contentCol);
-      sub.appendChild(rightControls);
+
+      if (!isClusterHead) {
+        const rightControls = document.createElement('div');
+        rightControls.className = 'flex items-center gap-0.5 shrink-0 self-center';
+
+        if (msg.timestamp) {
+          const subTime = document.createElement('span');
+          subTime.className = 'msg-timestamp hidden sm:inline text-[10px] font-mono text-slate-500 opacity-0 group-hover:opacity-100 transition mr-0.5';
+          subTime.textContent = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          rightControls.appendChild(subTime);
+        }
+
+        const canReact = state.viewMode === 'dm' || hasPerm(PERMS.ADD_REACTIONS, true);
+        if (canReact) {
+          const reactBtn = document.createElement('button');
+          reactBtn.type = 'button';
+          reactBtn.title = 'Add reaction';
+          reactBtn.setAttribute('aria-label', 'Add reaction');
+          reactBtn.className = 'msg-quick-react-btn hidden sm:flex h-5 w-5 rounded-md text-slate-400/80 hover:text-amber-300 hover:bg-white/10 items-center justify-center transition active:scale-95 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100';
+          reactBtn.innerHTML = '<i data-lucide="smile-plus" class="w-3.5 h-3.5"></i>';
+          reactBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openReactionPicker(reactBtn, msg);
+          });
+          rightControls.appendChild(reactBtn);
+        }
+
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.setAttribute('aria-label', 'Message actions');
+        moreBtn.className = 'h-5 w-5 rounded-md text-slate-400/50 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100';
+        moreBtn.innerHTML = '<i data-lucide="more-horizontal" class="w-3.5 h-3.5"></i>';
+        moreBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openMessageActionMenu(moreBtn, msg);
+        });
+        rightControls.appendChild(moreBtn);
+        sub.appendChild(rightControls);
+      }
+
       return sub;
     }
 
@@ -8798,6 +8834,7 @@
 
       if (!state.messages.length) {
         dom.loadHistoryWrap.classList.add('hidden');
+        dom.loadHistoryWrap.classList.remove('flex');
         const label = state.viewMode === 'dm'
           ? `@${getDisplayName(state.activeDm?.recipient)}`
           : `#${state.activeChannel?.name || 'channel'}`;
@@ -8808,9 +8845,11 @@
       const frag = document.createDocumentFragment();
       if (state.hasMoreHistory) {
         dom.loadHistoryWrap.classList.remove('hidden');
+        dom.loadHistoryWrap.classList.add('flex');
         frag.appendChild(dom.loadHistoryWrap);
       } else {
         dom.loadHistoryWrap.classList.add('hidden');
+        dom.loadHistoryWrap.classList.remove('flex');
       }
 
       const clusters = [];
@@ -8824,7 +8863,7 @@
         const head = group[0];
         const clusterHasMention = group.some((m) => isMessageMentioningMe(m));
         const card = document.createElement('article');
-        card.className = `glass-card msg-bubble-card space-y-0.5 max-w-full overflow-hidden ${
+        card.className = `glass-card msg-bubble-card group/card space-y-0.5 max-w-full overflow-hidden ${
           clusterHasMention ? 'mention-card-highlight' : ''
         }`;
 
@@ -8862,40 +8901,76 @@
         rightCol.className = 'flex-1 min-w-0';
 
         const metaLine = document.createElement('div');
-        metaLine.className = 'flex items-baseline gap-1.5 flex-wrap leading-tight mb-0.5';
+        metaLine.className = 'flex items-center justify-between gap-1.5 min-w-0 mb-0.5';
+
+        const metaLeft = document.createElement('div');
+        metaLeft.className = 'flex items-baseline gap-1.5 flex-wrap min-w-0 leading-tight';
 
         const nameSpan = document.createElement('span');
-        nameSpan.className = 'text-xs sm:text-[13.5px] font-bold text-white truncate max-w-[65vw]';
+        nameSpan.className = 'text-[12.5px] sm:text-[13px] font-bold text-white truncate max-w-[56vw] sm:max-w-none';
         nameSpan.textContent = displayName;
         applyRoleColorToNameEl(nameSpan, roleStyle);
-        metaLine.appendChild(nameSpan);
+        metaLeft.appendChild(nameSpan);
 
         if (author.bot) {
           const botTag = document.createElement('span');
           botTag.className = 'px-1 py-[1px] rounded text-[9px] font-mono font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30';
           botTag.textContent = 'BOT';
-          metaLine.appendChild(botTag);
+          metaLeft.appendChild(botTag);
         }
 
         if (clusterHasMention) {
           const mentionPill = document.createElement('span');
           mentionPill.className = 'px-1 py-[1px] rounded text-[9px] font-mono font-extrabold bg-amber-500/25 text-amber-200 border border-amber-400/40';
           mentionPill.textContent = `@ ${t('mention_badge')}`;
-          metaLine.appendChild(mentionPill);
+          metaLeft.appendChild(mentionPill);
         }
 
         const timeSpan = document.createElement('span');
         timeSpan.className = 'msg-timestamp text-[10px] font-mono text-slate-400';
         timeSpan.textContent = timestamp;
-        metaLine.appendChild(timeSpan);
+        metaLeft.appendChild(timeSpan);
 
         if (head.pinned) {
           const pinTag = document.createElement('span');
           pinTag.className = 'text-[10px] font-mono text-amber-300';
           pinTag.textContent = '📌';
-          metaLine.appendChild(pinTag);
+          metaLeft.appendChild(pinTag);
         }
 
+        const metaActions = document.createElement('div');
+        metaActions.className = 'flex items-center gap-0.5 shrink-0';
+
+        const canReact = state.viewMode === 'dm' || hasPerm(PERMS.ADD_REACTIONS, true);
+        if (canReact) {
+          const headReactBtn = document.createElement('button');
+          headReactBtn.type = 'button';
+          headReactBtn.title = 'Add reaction';
+          headReactBtn.setAttribute('aria-label', 'Add reaction');
+          headReactBtn.className = 'msg-quick-react-btn hidden sm:flex h-5 w-5 rounded-md text-slate-400/80 hover:text-amber-300 hover:bg-white/10 items-center justify-center transition active:scale-95 sm:opacity-0 sm:group-hover/card:opacity-100 focus:opacity-100';
+          headReactBtn.innerHTML = '<i data-lucide="smile-plus" class="w-3.5 h-3.5"></i>';
+          headReactBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const latest = state.messages.find((x) => x.id === head.id) || head;
+            openReactionPicker(headReactBtn, latest);
+          });
+          metaActions.appendChild(headReactBtn);
+        }
+
+        const headMoreBtn = document.createElement('button');
+        headMoreBtn.type = 'button';
+        headMoreBtn.setAttribute('aria-label', 'Message actions');
+        headMoreBtn.className = 'h-5 w-5 rounded-md text-slate-400/75 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95';
+        headMoreBtn.innerHTML = '<i data-lucide="more-horizontal" class="w-3.5 h-3.5"></i>';
+        headMoreBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const latest = state.messages.find((x) => x.id === head.id) || head;
+          openMessageActionMenu(headMoreBtn, latest);
+        });
+        metaActions.appendChild(headMoreBtn);
+
+        metaLine.appendChild(metaLeft);
+        metaLine.appendChild(metaActions);
         rightCol.appendChild(metaLine);
 
         if (state.viewMode === 'guild' && resolvedMember) {
@@ -8917,6 +8992,7 @@
         dom.messageFeed.scrollTop = dom.messageFeed.scrollHeight;
         dom.jumpLatestLabel.textContent = t('jump_to_latest');
         dom.jumpLatestBtn.classList.add('hidden');
+        dom.jumpLatestBtn.classList.remove('flex');
       } else {
         dom.messageFeed.scrollTop = prevScrollTop;
       }
@@ -9237,7 +9313,7 @@
           if (canManage) {
             const del = document.createElement('button');
             del.type = 'button';
-            del.className = 'absolute top-1 right-1 p-0.5 rounded bg-rose-500/25 text-rose-200 hover:bg-rose-500/50 text-[10px]';
+            del.className = 'absolute top-1 right-1 w-5 h-5 rounded flex items-center justify-center bg-rose-500/25 text-rose-200 hover:bg-rose-500/50 text-[11px] leading-none';
             del.textContent = '×';
             del.addEventListener('click', async () => {
               try {
@@ -9268,7 +9344,7 @@
           if (canManage) {
             const del = document.createElement('button');
             del.type = 'button';
-            del.className = 'absolute top-1 right-1 p-1 rounded bg-rose-500/25 text-rose-200 hover:bg-rose-500/50 text-[10px] leading-none';
+            del.className = 'absolute top-1 right-1 w-5 h-5 rounded flex items-center justify-center bg-rose-500/25 text-rose-200 hover:bg-rose-500/50 text-[11px] leading-none';
             del.textContent = '×';
             del.addEventListener('click', async () => {
               try {
@@ -9303,7 +9379,9 @@
       const pHex = dom.roleColorInput.value || '#6366f1';
       const sHex = dom.roleSecondaryColorInput.value || '#ec4899';
 
-      dom.roleSecondaryWrap.classList.toggle('hidden', styleMode !== 'gradient');
+      const isGrad = styleMode === 'gradient';
+      dom.roleSecondaryWrap.classList.toggle('hidden', !isGrad);
+      dom.roleSecondaryWrap.classList.toggle('flex', isGrad);
       dom.roleColorInput.disabled = styleMode === 'holographic';
       dom.roleGradientNote.classList.toggle('hidden', styleMode === 'solid');
 
@@ -9694,6 +9772,7 @@
       const queryLower = query.toLowerCase();
 
       dom.searchStatusLine.classList.remove('hidden');
+      dom.searchStatusLine.classList.add('flex');
       dom.searchResultsList.classList.remove('hidden');
       dom.searchResultsList.innerHTML = '';
 
@@ -9906,7 +9985,7 @@
     function updateCharCounter() {
       const len = dom.messageInput.value.length;
       dom.charCounter.textContent = `${len}/2000`;
-      dom.charCounter.className = `hidden sm:inline text-[10px] font-mono shrink-0 ${len > 2000 ? 'text-rose-400 font-bold' : len > 1800 ? 'text-amber-300' : 'text-slate-500'}`;
+      dom.charCounter.className = `hidden sm:inline text-[10px] font-mono shrink-0 px-0.5 ${len > 2000 ? 'text-rose-400 font-bold' : len > 1800 ? 'text-amber-300' : 'text-slate-500'}`;
     }
 
     function setReplyContext(msg) {
@@ -9914,12 +9993,14 @@
       dom.replyTargetLabel.textContent = `Replying to ${getDisplayName(msg.author, msg.member)}`;
       dom.replySnippetLabel.textContent = msg.content || (msg.attachments?.length ? '[attachment]' : '[embed]');
       dom.replyBar.classList.remove('hidden');
+      dom.replyBar.classList.add('flex');
       dom.messageInput.focus();
     }
 
     function clearReplyContext() {
       state.replyingToMessage = null;
       dom.replyBar.classList.add('hidden');
+      dom.replyBar.classList.remove('flex');
     }
 
     function addPendingFiles(fileList) {
@@ -9959,7 +10040,7 @@
         meta.innerHTML = `<p class="text-[11px] font-bold text-white truncate">${escapeHtml(file.name)}</p><p class="text-[10px] font-mono text-slate-400">${formatBytes(file.size)}</p>`;
         const rmBtn = document.createElement('button');
         rmBtn.type = 'button';
-        rmBtn.className = 'p-1 rounded-lg text-slate-400 hover:text-rose-300 shrink-0';
+        rmBtn.className = 'w-6 h-6 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-300 shrink-0';
         rmBtn.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
         rmBtn.addEventListener('click', () => {
           state.pendingFiles.splice(index, 1);
@@ -10359,7 +10440,17 @@
       bindPrefInput(dom.patternSelect, 'change', 'patternStyle');
       bindPrefInput(dom.patternOpacitySlider, 'input', 'patternOpacity', Number);
       bindPrefInput(dom.fontFamilySelect, 'change', 'fontFamily');
-      bindPrefInput(dom.densitySelect, 'change', 'density');
+      if (dom.densitySelect) {
+        dom.densitySelect.addEventListener('change', () => {
+          const val = dom.densitySelect.value;
+          const preset = DENSITY_PRESETS[val] || DENSITY_PRESETS.comfortable;
+          state.prefs.density = val;
+          state.prefs.msgSpacing = preset.gap;
+          state.prefs.avatarSize = preset.avatar;
+          savePrefs();
+          applyTheme();
+        });
+      }
       bindPrefInput(dom.fontSizeSlider, 'input', 'fontSize', Number);
 
       bindPrefInput(dom.sidebarStyleSelect, 'change', 'sidebarStyle');
@@ -11027,7 +11118,9 @@
         hideMessageActionMenu();
         const nearBottom = isScrolledNearBottom();
         if (nearBottom) dom.jumpLatestLabel.textContent = t('jump_to_latest');
-        dom.jumpLatestBtn.classList.toggle('hidden', nearBottom || state.messages.length === 0);
+        const showJump = !nearBottom && state.messages.length > 0;
+        dom.jumpLatestBtn.classList.toggle('hidden', !showJump);
+        dom.jumpLatestBtn.classList.toggle('flex', showJump);
       });
       dom.jumpLatestBtn.addEventListener('click', () => {
         dom.jumpLatestLabel.textContent = t('jump_to_latest');
@@ -11046,10 +11139,14 @@
         e.preventDefault();
         dragCounter++;
         dom.dragOverlay.classList.remove('hidden');
+        dom.dragOverlay.classList.add('flex');
       });
       dom.mainDropZone.addEventListener('dragleave', () => {
         dragCounter = Math.max(0, dragCounter - 1);
-        if (dragCounter === 0) dom.dragOverlay.classList.add('hidden');
+        if (dragCounter === 0) {
+          dom.dragOverlay.classList.add('hidden');
+          dom.dragOverlay.classList.remove('flex');
+        }
       });
       dom.mainDropZone.addEventListener('dragover', (e) => { if (state.viewMode !== 'home') e.preventDefault(); });
       dom.mainDropZone.addEventListener('drop', (e) => {
@@ -11057,6 +11154,7 @@
         e.preventDefault();
         dragCounter = 0;
         dom.dragOverlay.classList.add('hidden');
+        dom.dragOverlay.classList.remove('flex');
         if (e.dataTransfer?.files?.length) addPendingFiles(e.dataTransfer.files);
       });
 
