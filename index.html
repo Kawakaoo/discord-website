@@ -80,14 +80,14 @@
 
       /* Customizable Interface & Typography Tokens */
       --font-ui: "Plus Jakarta Sans", "Noto Sans JP", system-ui, -apple-system, sans-serif;
-      --ui-font-size: 14px;
-      --msg-font-size: 12.5px;
+      --ui-font-size: 13px;
+      --msg-font-size: 11.5px;
       --sidebar-width: 320px;
-      --msg-gap: 5px;
-      --msg-card-pad-y: 7px;
+      --msg-gap: 4px;
+      --msg-card-pad-y: 6px;
       --msg-card-pad-x: 9px;
       --submsg-pad-y: 1.5px;
-      --avatar-size: 30px;
+      --avatar-size: 28px;
       --radius-card: 14px;
       --radius-control: 11px;
       --mention-bg: rgba(225, 29, 72, 0.22);
@@ -242,7 +242,7 @@
     }
 
     html {
-      font-size: calc(var(--ui-font-size, 14px) + 1px);
+      font-size: calc(var(--ui-font-size, 13px) + 1px);
     }
 
     html, body {
@@ -260,6 +260,7 @@
 
     .ambient-backdrop {
       position: relative;
+      isolation: isolate;
       background-image: var(--gradient-glow);
       background-color: var(--bg-base);
     }
@@ -269,15 +270,10 @@
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: 0;
+      z-index: -1;
       background-image: var(--pattern-image);
       background-size: var(--pattern-size);
       opacity: var(--pattern-opacity);
-    }
-
-    .ambient-backdrop > * {
-      position: relative;
-      z-index: 1;
     }
 
     /* Eastern theme inner card hairline & ornament preservation */
@@ -324,7 +320,9 @@
     }
 
     #topToolbar .glass-card::before,
-    #loadHistoryBtn::before {
+    #loadHistoryBtn::before,
+    button.glass-card::before,
+    a.glass-card::before {
       display: none !important;
     }
 
@@ -375,9 +373,9 @@
 
     .msg-bubble-card {
       background: var(--msg-bubble-bg);
-      padding: var(--msg-card-pad-y, 7px) var(--msg-card-pad-x, 9px);
+      padding: var(--msg-card-pad-y, 6px) var(--msg-card-pad-x, 9px);
       border-radius: var(--radius-card);
-      margin-bottom: var(--msg-gap, 5px);
+      margin-bottom: var(--msg-gap, 4px);
     }
     .msg-bubble-card:last-child {
       margin-bottom: 0;
@@ -390,8 +388,22 @@
 
     /* Toolbar appearance variants */
     body[data-toolbar-style="solid"] #topToolbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg-base); }
-    body[data-toolbar-style="compact"] #topToolbar { height: 44px; }
+    body[data-toolbar-style="compact"] #topToolbar { height: 42px; }
     body[data-toolbar-style="bordered"] #topToolbar { border-bottom: 2px solid var(--border-strong); }
+
+    /* Mobile safe-area for fixed slide-over drawers */
+    @media (max-width: 767px) {
+      #navDrawer {
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+    }
+    @media (max-width: 1023px) {
+      #memberSidebar {
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+    }
 
     /* Desktop adjustable sidebar width */
     @media (min-width: 768px) {
@@ -433,15 +445,15 @@
     .role-badge {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 1px 5px;
+      gap: 3.5px;
+      padding: 0.5px 5px;
       border-radius: 9999px;
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 700;
       line-height: 1.25;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(0, 0, 0, 0.35);
-      max-width: 140px;
+      max-width: 136px;
     }
 
     .drawer-panel {
@@ -470,7 +482,7 @@
       overflow-y: auto;
       max-height: 96px;
       min-height: 32px;
-      line-height: 1.35;
+      line-height: 1.38;
       -webkit-appearance: none;
       appearance: none;
       scrollbar-width: none;
@@ -498,14 +510,23 @@
       box-shadow: 0 0 0 2px #00f0ff, 0 0 14px rgba(0, 240, 255, 0.65);
     }
 
+    .no-scrollbar {
+      scrollbar-width: none;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.24); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.42); }
 
     .msg-content {
-      font-size: var(--msg-font-size, 12.5px);
-      line-height: 1.38;
+      font-size: var(--msg-font-size, 11.5px);
+      line-height: 1.42;
+      min-width: 0;
+      max-width: 100%;
       user-select: text;
       -webkit-user-select: text;
       overflow-wrap: anywhere;
@@ -513,8 +534,16 @@
     }
     @media (min-width: 640px) {
       .msg-content {
-        font-size: calc(var(--msg-font-size, 12.5px) + 0.5px);
+        font-size: calc(var(--msg-font-size, 11.5px) + 0.5px);
       }
+    }
+    .msg-content.embed-text {
+      font-size: calc(var(--msg-font-size, 11.5px) - 0.5px);
+      line-height: 1.38;
+    }
+    .msg-content.embed-field-text {
+      font-size: calc(var(--msg-font-size, 11.5px) - 1px);
+      line-height: 1.34;
     }
     .msg-content strong { font-weight: 700; color: #ffffff; }
     .msg-content em { font-style: italic; }
@@ -523,14 +552,14 @@
     .msg-content a:hover { color: #7dd3fc; }
     .msg-content blockquote {
       border-left: 3px solid rgba(148, 163, 184, 0.5);
-      padding-left: 0.55rem;
+      padding-left: 0.5rem;
       margin: 0.15rem 0;
       color: #cbd5e1;
     }
     .msg-content code.inline-code {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.84em;
-      padding: 0.06rem 0.28rem;
+      font-size: 0.85em;
+      padding: 0.05rem 0.26rem;
       border-radius: 0.35rem;
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid rgba(255, 255, 255, 0.1);
@@ -538,9 +567,9 @@
     }
     .msg-content pre.code-block {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      line-height: 1.38;
-      padding: 0.5rem 0.65rem;
+      font-size: 0.72rem;
+      line-height: 1.36;
+      padding: 0.45rem 0.6rem;
       margin: 0.25rem 0;
       border-radius: 0.6rem;
       background: rgba(6, 9, 17, 0.92);
@@ -551,7 +580,7 @@
     }
     .msg-mention {
       display: inline-block;
-      padding: 0.01rem 0.28rem;
+      padding: 0.01rem 0.26rem;
       border-radius: 0.32rem;
       font-size: 0.9em;
       font-weight: 600;
@@ -578,20 +607,20 @@
     }
     .msg-custom-emoji {
       display: inline-block;
-      width: 1.2rem;
-      height: 1.2rem;
+      width: 1.15rem;
+      height: 1.15rem;
       vertical-align: text-bottom;
       object-fit: contain;
       margin: 0 0.05rem;
     }
     .msg-custom-emoji.jumbo {
-      width: 2.1rem;
-      height: 2.1rem;
+      width: 1.95rem;
+      height: 1.95rem;
     }
 
     .msg-avatar {
-      width: var(--avatar-size, 30px);
-      height: var(--avatar-size, 30px);
+      width: var(--avatar-size, 28px);
+      height: var(--avatar-size, 28px);
     }
 
     .sub-msg-row {
@@ -641,17 +670,34 @@
     #sidebarAudioPlayer.hide-yt-seek #ytSeekSlider { display: none !important; }
     #sidebarAudioPlayer.hide-yt-vol #ytVolumeRow { display: none !important; }
 
+    #audioMountTop #sidebarAudioPlayer {
+      border-top: 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    #audioMountTop #ytEmbedBox {
+      max-width: 280px;
+      max-height: 158px;
+    }
+
     #audioMountFloating:not(:empty) {
       position: fixed;
       right: 12px;
       bottom: 72px;
-      width: min(310px, calc(100vw - 24px));
+      width: min(300px, calc(100vw - 24px));
       z-index: 25;
       border-radius: var(--radius-card);
       overflow: hidden;
       box-shadow: 0 18px 36px -10px rgba(0, 0, 0, 0.8);
       border: 1px solid var(--border-strong);
       backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    #audioMountFloating #sidebarAudioPlayer {
+      border-top: 0;
+      background: var(--bg-panel);
+    }
+    #audioMountFloating #ytEmbedBox {
+      max-height: 165px;
     }
   </style>
 </head>
@@ -659,7 +705,7 @@
 <body class="ambient-backdrop flex flex-col w-full overflow-hidden select-none">
 
   <!-- MOBILE-OPTIMIZED & DESKTOP-COMPATIBLE TOP NAVIGATION TOOLBAR -->
-  <header id="topToolbar" class="glass-surface h-12 sm:h-14 px-2 sm:px-4 border-b flex items-center justify-between gap-2 z-20 shrink-0 relative">
+  <header id="topToolbar" class="glass-surface h-12 sm:h-[52px] px-2 sm:px-4 border-b flex items-center justify-between gap-2 z-20 shrink-0 relative">
     <!-- Left Context Title (Protected with flex-1 min-w-0 so icons never overlap it) -->
     <div class="flex items-center gap-1.5 sm:gap-2 flex-1 min-w-0 overflow-hidden">
       <button
@@ -671,13 +717,13 @@
         <i data-lucide="menu" class="w-4 h-4"></i>
       </button>
 
-      <div id="headerChannelIconWrap" class="h-8 w-8 sm:h-9 sm:w-9 rounded-xl flex items-center justify-center bg-white/5 border border-white/10 text-slate-300 shrink-0">
+      <div id="headerChannelIconWrap" class="h-8 w-8 rounded-xl flex items-center justify-center bg-white/5 border border-white/10 text-slate-300 shrink-0">
         <i data-lucide="ghost" class="w-4 h-4"></i>
       </div>
 
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1 min-w-0">
-          <h1 id="headerChannelName" class="text-[13.5px] sm:text-base font-bold text-white truncate leading-tight" data-i18n="home_overview">
+          <h1 id="headerChannelName" class="text-[13px] sm:text-[14.5px] font-bold text-white truncate leading-tight" data-i18n="home_overview">
             Home Overview
           </h1>
           <span class="eastern-ornament-bar text-[10px] shrink-0" aria-hidden="true">❖</span>
@@ -689,13 +735,13 @@
           </span>
           <span
             id="slowmodeHeaderBadge"
-            class="hidden items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/25 shrink-0"
+            class="hidden items-center gap-1 px-1.5 py-0.5 rounded-full text-[9.5px] font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-400/25 shrink-0"
           >
             <i data-lucide="timer" class="w-3 h-3"></i>
             <span id="slowmodeHeaderText">0s</span>
           </span>
         </div>
-        <p id="headerGuildName" class="text-[10.5px] sm:text-[11px] text-slate-400 truncate leading-tight" data-i18n="connect_subtitle">
+        <p id="headerGuildName" class="text-[10px] sm:text-[10.5px] text-slate-400 truncate leading-tight" data-i18n="connect_subtitle">
           Connect bot token &amp; worker proxy
         </p>
       </div>
@@ -708,9 +754,9 @@
         type="button"
         title="Start DM Voice Call"
         data-i18n-title="dm_voice_call"
-        class="hidden h-8 sm:h-9 w-8 sm:w-9 lg:w-auto lg:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-xs font-semibold text-emerald-200 hover:text-white active:scale-95 shrink-0"
+        class="hidden h-8 w-8 lg:w-auto lg:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-[11px] font-semibold text-emerald-200 hover:text-white active:scale-95 shrink-0"
       >
-        <i data-lucide="phone-call" class="w-4 h-4 text-emerald-400"></i>
+        <i data-lucide="phone-call" class="w-3.5 h-3.5 text-emerald-400"></i>
         <span class="hidden lg:inline" data-i18n="call">Call</span>
       </button>
 
@@ -719,9 +765,9 @@
         type="button"
         title="Microphone Settings &amp; Voicemail"
         data-i18n-title="mic_voicemail_title"
-        class="hidden md:flex h-9 w-9 xl:w-auto xl:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
+        class="hidden md:flex h-8 w-8 xl:w-auto xl:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
       >
-        <i data-lucide="mic" class="w-4 h-4 text-rose-300"></i>
+        <i data-lucide="mic" class="w-3.5 h-3.5 text-rose-300"></i>
         <span class="hidden xl:inline" data-i18n="mic_voicemail_short">Mic</span>
       </button>
 
@@ -730,9 +776,9 @@
         type="button"
         title="Pinned Messages"
         data-i18n-title="pinned_messages"
-        class="hidden h-9 w-9 xl:w-auto xl:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
+        class="hidden h-8 w-8 xl:w-auto xl:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
       >
-        <i data-lucide="pin" class="w-4 h-4 text-amber-300"></i>
+        <i data-lucide="pin" class="w-3.5 h-3.5 text-amber-300"></i>
         <span class="hidden xl:inline" data-i18n="pins">Pins</span>
       </button>
 
@@ -741,9 +787,9 @@
         type="button"
         title="Server Roles &amp; Member Roles"
         data-i18n-title="roles_title"
-        class="hidden h-9 w-9 lg:w-auto lg:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
+        class="hidden h-8 w-8 lg:w-auto lg:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
       >
-        <i data-lucide="shield" class="w-4 h-4 text-violet-300"></i>
+        <i data-lucide="shield" class="w-3.5 h-3.5 text-violet-300"></i>
         <span class="hidden lg:inline" data-i18n="roles">Roles</span>
       </button>
 
@@ -752,9 +798,9 @@
         type="button"
         title="Emoji &amp; Sticker Studio"
         data-i18n-title="studio_title"
-        class="hidden h-9 w-9 lg:w-auto lg:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
+        class="hidden h-8 w-8 lg:w-auto lg:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
       >
-        <i data-lucide="sparkles" class="w-4 h-4 text-fuchsia-300"></i>
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-fuchsia-300"></i>
         <span class="hidden lg:inline" data-i18n="studio">Studio</span>
       </button>
 
@@ -763,9 +809,9 @@
         type="button"
         title="Toggle Member List"
         data-i18n-title="members_title"
-        class="hidden h-9 w-9 xl:w-auto xl:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
+        class="hidden h-8 w-8 xl:w-auto xl:px-2.5 rounded-xl glass-card items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
       >
-        <i data-lucide="users" class="w-4 h-4 text-emerald-300"></i>
+        <i data-lucide="users" class="w-3.5 h-3.5 text-emerald-300"></i>
         <span class="hidden xl:inline" data-i18n="members">Members</span>
       </button>
 
@@ -774,9 +820,9 @@
         type="button"
         title="Search &amp; Moderate Messages (Ctrl+K)"
         data-i18n-title="search_title"
-        class="h-8 sm:h-9 w-8 sm:w-9 xl:w-auto xl:px-2.5 rounded-xl glass-card flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
+        class="h-8 w-8 xl:w-auto xl:px-2.5 rounded-xl glass-card flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-200 hover:text-white active:scale-95 shrink-0"
       >
-        <i data-lucide="search" class="w-4 h-4 text-amber-300"></i>
+        <i data-lucide="search" class="w-3.5 h-3.5 text-amber-300"></i>
         <span class="hidden xl:inline" data-i18n="search">Search</span>
       </button>
 
@@ -785,9 +831,9 @@
         type="button"
         title="Channel, Pins &amp; Server Info"
         data-i18n-title="info_title"
-        class="hidden md:flex h-9 w-9 rounded-xl glass-card items-center justify-center text-slate-200 hover:text-white active:scale-95 shrink-0"
+        class="hidden md:flex h-8 w-8 rounded-xl glass-card items-center justify-center text-slate-200 hover:text-white active:scale-95 shrink-0"
       >
-        <i data-lucide="info" class="w-4 h-4 text-sky-300"></i>
+        <i data-lucide="info" class="w-3.5 h-3.5 text-sky-300"></i>
       </button>
 
       <button
@@ -795,9 +841,9 @@
         type="button"
         title="Refresh active feed"
         data-i18n-title="refresh_title"
-        class="h-8 sm:h-9 w-8 sm:w-9 rounded-xl glass-card flex items-center justify-center text-slate-300 hover:text-white active:scale-95 shrink-0"
+        class="h-8 w-8 rounded-xl glass-card flex items-center justify-center text-slate-300 hover:text-white active:scale-95 shrink-0"
       >
-        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
       </button>
 
       <!-- Mobile Toolbar Overflow Trigger -->
@@ -906,7 +952,7 @@
           type="button"
           title="Home Screen &amp; Overview"
           data-i18n-title="home_overview"
-          class="w-11 h-11 rounded-2xl btn-accent flex items-center justify-center font-extrabold text-sm shadow-md shrink-0 transition"
+          class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl btn-accent flex items-center justify-center font-extrabold text-sm shadow-md shrink-0 transition"
         >
           <i data-lucide="ghost" class="w-5 h-5"></i>
         </button>
@@ -916,12 +962,12 @@
           type="button"
           title="Direct Messages"
           data-i18n-title="direct_messages"
-          class="relative w-11 h-11 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 flex items-center justify-center transition shrink-0"
+          class="relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-200 flex items-center justify-center transition shrink-0"
         >
           <i data-lucide="message-circle" class="w-5 h-5"></i>
           <span
             id="dmBadgeCount"
-            class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold items-center justify-center border border-slate-950"
+            class="hidden absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[9.5px] font-bold items-center justify-center border border-slate-950"
           >
             0
           </span>
@@ -936,22 +982,22 @@
 
       <!-- Secondary Sidebar -->
       <div class="flex-1 flex flex-col min-w-0 relative">
-        <div class="h-12 sm:h-14 px-3.5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
-          <h2 id="sidebarGuildTitle" class="text-sm font-bold text-white truncate" data-i18n="home">Home</h2>
+        <div class="h-12 sm:h-[52px] px-3.5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+          <h2 id="sidebarGuildTitle" class="text-[13px] font-bold text-white truncate" data-i18n="home">Home</h2>
           <span
             id="botPermSummary"
-            class="text-[10px] font-mono px-2 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10 shrink-0"
+            class="text-[9.5px] font-mono px-2 py-0.5 rounded-md bg-white/5 text-slate-300 border border-white/10 shrink-0"
           >
             OVERVIEW
           </span>
         </div>
 
-        <div id="guildPermsStrip" class="px-3 py-2 border-b border-white/10 bg-black/20 text-[11px] text-slate-400 flex flex-wrap gap-1.5 shrink-0">
+        <div id="guildPermsStrip" class="px-3 py-1.5 border-b border-white/10 bg-black/20 text-[10.5px] text-slate-400 flex flex-wrap gap-1.5 shrink-0">
           <span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/10" data-i18n="select_server_or_dm">Select a server or DMs</span>
         </div>
 
-        <div id="channelList" class="flex-1 overflow-y-auto p-2 space-y-1 min-h-0">
-          <div class="text-center text-xs text-slate-400 py-8 px-3 leading-relaxed" data-i18n="sidebar_empty_hint">
+        <div id="channelList" class="flex-1 overflow-y-auto p-2 space-y-0.5 min-h-0">
+          <div class="text-center text-[11.5px] text-slate-400 py-8 px-3 leading-relaxed" data-i18n="sidebar_empty_hint">
             Pick a server icon on the left to jump into its channels, or open Direct Messages.
           </div>
         </div>
@@ -964,7 +1010,7 @@
                 <span class="w-5 h-5 rounded-lg bg-rose-500/20 border border-rose-400/30 text-rose-300 flex items-center justify-center shrink-0">
                   <i data-lucide="music" class="w-3 h-3"></i>
                 </span>
-                <span class="text-[11px] font-extrabold text-white truncate" data-i18n="audio_player">Audio Player</span>
+                <span class="text-[10.5px] font-extrabold text-white truncate" data-i18n="audio_player">Audio Player</span>
                 <i id="audioChevronIcon" data-lucide="chevron-up" class="w-3 h-3 text-slate-400 group-hover:text-white shrink-0"></i>
               </button>
               <div class="flex items-center gap-1 shrink-0">
@@ -973,7 +1019,7 @@
                   type="button"
                   title="Connect YouTube Account &amp; Playlists"
                   data-i18n-title="yt_connect_title"
-                  class="px-1.5 py-0.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/10 text-[10px] font-bold text-rose-200 flex items-center gap-1"
+                  class="px-1.5 py-0.5 rounded-md bg-white/5 hover:bg-white/15 border border-white/10 text-[9.5px] font-bold text-rose-200 flex items-center gap-1"
                 >
                   <span id="ytAuthDot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
                   <span id="ytAuthBtnText" data-i18n="yt_btn">YouTube</span>
@@ -983,8 +1029,8 @@
 
             <div class="flex items-center justify-between gap-1.5">
               <div class="min-w-0 flex-1">
-                <p id="ytTrackTitle" class="text-[11px] font-semibold text-slate-200 truncate" data-i18n="no_track_loaded">No track loaded</p>
-                <p id="ytTimeLabel" class="text-[10px] font-mono text-slate-400">0:00 / 0:00</p>
+                <p id="ytTrackTitle" class="text-[10.5px] font-semibold text-slate-200 truncate" data-i18n="no_track_loaded">No track loaded</p>
+                <p id="ytTimeLabel" class="text-[9.5px] font-mono text-slate-400">0:00 / 0:00</p>
               </div>
               <div class="flex items-center gap-0.5 shrink-0">
                 <button id="ytPrevBtn" type="button" title="Previous" class="h-7 w-7 rounded-lg hover:bg-white/10 text-slate-300 hover:text-white flex items-center justify-center">
@@ -1022,7 +1068,7 @@
                   type="text"
                   placeholder="YouTube URL or Video ID..."
                   data-i18n-placeholder="yt_url_placeholder"
-                  class="flex-1 min-w-0 rounded-lg bg-black/50 border border-white/15 px-2 py-1 text-[11px] text-white placeholder-slate-500 focus:outline-none"
+                  class="flex-1 min-w-0 rounded-lg bg-black/50 border border-white/15 px-2 py-1 text-[10.5px] text-white placeholder-slate-500 focus:outline-none"
                 />
                 <button type="submit" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-white shrink-0" data-i18n="load">Load</button>
               </form>
@@ -1034,7 +1080,7 @@
         <div id="voiceDock" class="hidden px-3 py-2 bg-emerald-950/60 border-t border-emerald-400/25 space-y-2 shrink-0">
           <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <div class="flex items-center gap-1.5 text-[11px] font-bold text-emerald-300">
+              <div class="flex items-center gap-1.5 text-[10.5px] font-bold text-emerald-300">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
                 <span class="truncate" data-i18n="voice_connected">Voice Connected</span>
               </div>
@@ -1060,7 +1106,7 @@
         <!-- PRESENCE & STATUS POPOVER -->
         <div
           id="presencePopover"
-          class="hidden absolute bottom-16 left-2 right-2 z-50 rounded-2xl glass-surface border border-white/15 shadow-2xl p-3 space-y-2.5 animate-menuReveal"
+          class="hidden absolute bottom-16 left-2 right-2 z-50 max-h-[calc(100dvh-5.5rem)] overflow-y-auto rounded-2xl glass-surface border border-white/15 shadow-2xl p-3 space-y-2.5 animate-menuReveal"
         >
           <div class="flex items-center justify-between border-b border-white/10 pb-2">
             <span class="text-xs font-extrabold text-white" data-i18n="bot_presence_status">Bot Presence &amp; Status</span>
@@ -1125,7 +1171,7 @@
         </div>
 
         <!-- DISCORD-STYLE PROFILE + GATEWAY + SETTINGS BAR -->
-        <div class="p-2.5 bg-black/45 border-t border-white/10 flex items-center justify-between gap-1.5 shrink-0">
+        <div class="p-2 bg-black/45 border-t border-white/10 flex items-center justify-between gap-1.5 shrink-0">
           <button
             id="profileStatusTrigger"
             type="button"
@@ -1138,16 +1184,16 @@
                 src="https://cdn.discordapp.com/embed/avatars/0.png"
                 alt="Bot avatar"
                 onerror="this.src='https://placehold.co/72x72/1e293b/f8fafc?text=BOT'"
-                class="w-9 h-9 rounded-full object-cover border border-white/15 bg-slate-800"
+                class="w-8 h-8 rounded-full object-cover border border-white/15 bg-slate-800"
               />
               <span
                 id="botPresenceDot"
-                class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-slate-500 border-2 border-slate-950"
+                class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-slate-500 border-2 border-slate-950"
               ></span>
             </div>
             <div class="min-w-0">
-              <div id="botNameLabel" class="text-xs font-bold text-white truncate">Stealth Bot</div>
-              <div id="botStatusLabel" class="text-[10px] font-medium text-slate-400 truncate">
+              <div id="botNameLabel" class="text-[11.5px] font-bold text-white truncate">Stealth Bot</div>
+              <div id="botStatusLabel" class="text-[9.5px] font-medium text-slate-400 truncate">
                 Offline • Invisible
               </div>
             </div>
@@ -1161,14 +1207,14 @@
               data-i18n-title="profile_custom_title"
               class="h-8 w-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 hover:text-white flex items-center justify-center transition"
             >
-              <i data-lucide="user-cog" class="w-4 h-4"></i>
+              <i data-lucide="user-cog" class="w-3.5 h-3.5"></i>
             </button>
 
             <button
               id="gatewayToggleBtn"
               type="button"
               title="Connect / Disconnect Gateway"
-              class="h-8 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center gap-1.5 text-[11px] font-semibold text-slate-200 transition"
+              class="h-8 px-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center gap-1.5 text-[10.5px] font-semibold text-slate-200 transition"
             >
               <span id="gatewayDot" class="w-2 h-2 rounded-full bg-rose-500"></span>
               <span id="gatewayLabel" class="hidden sm:inline">Off</span>
@@ -1181,7 +1227,7 @@
               aria-label="Open settings"
               class="h-8 w-8 rounded-xl bg-white/5 hover:bg-white/15 border border-white/10 text-slate-200 hover:text-white flex items-center justify-center transition"
             >
-              <i data-lucide="settings" class="w-4 h-4"></i>
+              <i data-lucide="settings" class="w-3.5 h-3.5"></i>
             </button>
           </div>
         </div>
@@ -1206,7 +1252,7 @@
       <!-- HOME SCREEN VIEW -->
       <section
         id="homeView"
-        class="flex-1 overflow-y-auto px-3 sm:px-8 py-4 pb-20 md:pb-6 space-y-4 sm:space-y-5"
+        class="flex-1 overflow-y-auto px-3 sm:px-8 py-4 pb-5 sm:pb-6 space-y-4 sm:space-y-5"
       >
         <!-- Hero Banner -->
         <div class="glass-card rounded-3xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 animate-popIn">
@@ -1228,16 +1274,16 @@
             </div>
             <div class="min-w-0 space-y-1">
               <div class="flex items-center gap-2 flex-wrap">
-                <h2 id="homeBotTitle" class="text-base sm:text-2xl font-extrabold text-white truncate">
+                <h2 id="homeBotTitle" class="text-base sm:text-xl font-extrabold text-white truncate">
                   StealthMod Command Center
                 </h2>
-                <span id="homePresenceBadge" class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-500/20 text-slate-200 border border-white/15">
+                <span id="homePresenceBadge" class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-slate-500/20 text-slate-200 border border-white/15">
                   Invisible
                 </span>
-                <span id="homeOperatorBadge" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/25 items-center gap-1.5"></span>
+                <span id="homeOperatorBadge" class="hidden px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-400/25 items-center gap-1.5"></span>
               </div>
               <p id="homeOperatorBioLine" class="hidden text-[11px] italic text-amber-200/85 truncate"></p>
-              <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl" data-i18n="hero_description">
+              <p class="text-xs sm:text-[13px] text-slate-400 leading-relaxed max-w-2xl" data-i18n="hero_description">
                 Monitor servers in real time with live mention tracking, role &amp; gradient role badges, bilingual UI, DM voice call &amp; voicemail tools, sidebar YouTube audio player, rich pinned embeds, and silent moderation via your Worker proxy.
               </p>
             </div>
@@ -1436,17 +1482,17 @@
                   autocomplete="off"
                   placeholder="Keyword, author name/ID, or phrase..."
                   data-i18n-placeholder="search_placeholder"
-                  class="w-full rounded-xl bg-black/45 border border-white/15 pl-8 pr-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-white/35"
+                  class="w-full rounded-xl bg-black/45 border border-white/15 pl-8 pr-2.5 py-1.5 text-[11.5px] text-white placeholder-slate-500 focus:outline-none focus:border-white/35"
                 />
               </div>
 
-              <select id="searchModeSelect" class="rounded-xl bg-black/45 border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none">
+              <select id="searchModeSelect" class="rounded-xl bg-black/45 border border-white/15 px-2.5 py-1.5 text-[11.5px] text-white focus:outline-none">
                 <option value="local" data-i18n="search_local">Loaded History</option>
                 <option value="deep" data-i18n="search_deep">Deep Channel Scan (300 msgs)</option>
                 <option value="guild" data-i18n="search_guild">Server Search API</option>
               </select>
 
-              <select id="searchFilterSelect" class="rounded-xl bg-black/45 border border-white/15 px-2.5 py-1.5 text-xs text-white focus:outline-none">
+              <select id="searchFilterSelect" class="rounded-xl bg-black/45 border border-white/15 px-2.5 py-1.5 text-[11.5px] text-white focus:outline-none">
                 <option value="all" data-i18n="filter_all">All Messages</option>
                 <option value="attachments" data-i18n="filter_files">With Files / Media</option>
                 <option value="embeds" data-i18n="filter_embeds">With Embeds</option>
@@ -1455,13 +1501,13 @@
                 <option value="humans" data-i18n="filter_humans">Humans Only</option>
               </select>
 
-              <button id="runSearchBtn" type="submit" class="px-3 py-1.5 rounded-xl btn-accent text-xs font-bold shrink-0" data-i18n="find">Find</button>
+              <button id="runSearchBtn" type="submit" class="px-3 py-1.5 rounded-xl btn-accent text-[11.5px] font-bold shrink-0" data-i18n="find">Find</button>
               <button id="closeSearchBtn" type="button" aria-label="Close search" class="w-7 h-7 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 shrink-0">
                 <i data-lucide="x" class="w-4 h-4"></i>
               </button>
             </form>
 
-            <div id="searchStatusLine" class="hidden text-[11px] text-slate-400 items-center justify-between"></div>
+            <div id="searchStatusLine" class="hidden text-[10.5px] text-slate-400 items-center justify-between"></div>
             <div id="searchResultsList" class="hidden max-h-52 overflow-y-auto space-y-1.5 pr-1"></div>
           </div>
 
@@ -1485,7 +1531,7 @@
             <button
               id="jumpLatestBtn"
               type="button"
-              class="hidden absolute bottom-2.5 right-2.5 sm:right-4 z-20 px-2.5 py-1 rounded-full btn-accent text-[11px] font-bold items-center justify-center gap-1 shadow-xl animate-popIn"
+              class="hidden absolute bottom-2.5 right-2.5 sm:right-4 z-20 px-2.5 py-1 rounded-full btn-accent text-[10.5px] font-bold items-center justify-center gap-1 shadow-xl animate-popIn"
             >
               <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
               <span id="jumpLatestLabel" data-i18n="jump_to_latest">Jump to Latest</span>
@@ -1500,8 +1546,8 @@
             <div class="min-w-0 flex items-center gap-2">
               <i data-lucide="corner-up-left" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
               <div class="min-w-0">
-                <p id="replyTargetLabel" class="text-[11px] font-bold text-white truncate">Replying to User</p>
-                <p id="replySnippetLabel" class="text-[10px] text-slate-400 truncate"></p>
+                <p id="replyTargetLabel" class="text-[10.5px] font-bold text-white truncate">Replying to User</p>
+                <p id="replySnippetLabel" class="text-[9.5px] text-slate-400 truncate"></p>
               </div>
             </div>
             <button id="clearReplyBtn" type="button" aria-label="Cancel reply" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 shrink-0">
@@ -1515,31 +1561,31 @@
             class="hidden mx-2 sm:mx-4 mb-1 p-2 rounded-2xl glass-card space-y-1.5 animate-popIn shrink-0"
           >
             <div class="flex items-center justify-between gap-2 px-1">
-              <span id="attachmentSummaryText" class="text-[11px] font-bold text-slate-300">0 files attached</span>
-              <button id="clearAllAttachmentsBtn" type="button" class="text-[11px] font-semibold text-rose-300 hover:underline" data-i18n="clear_all">Clear All</button>
+              <span id="attachmentSummaryText" class="text-[10.5px] font-bold text-slate-300">0 files attached</span>
+              <button id="clearAllAttachmentsBtn" type="button" class="text-[10.5px] font-semibold text-rose-300 hover:underline" data-i18n="clear_all">Clear All</button>
             </div>
             <div id="attachmentPreviewList" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto"></div>
           </div>
 
-          <!-- Compact Mobile-Responsive Composer Wrapper -->
-          <div id="composerWrapper" class="relative px-2 sm:px-4 pt-1 shrink-0 z-10">
+          <!-- Compact Mobile-Responsive Composer Wrapper (z-[25] sits above jumpLatestBtn z-20 and below drawerBackdrop z-30) -->
+          <div id="composerWrapper" class="relative px-2 sm:px-4 pt-1 shrink-0 z-[25]">
 
             <!-- @ Mention Autocomplete Popover -->
             <div
               id="mentionAutocomplete"
-              class="hidden absolute bottom-full left-2 right-2 sm:left-4 sm:right-4 mb-1.5 max-h-56 overflow-y-auto rounded-2xl glass-surface border border-white/15 shadow-2xl p-1.5 z-30 animate-menuReveal"
+              class="hidden absolute bottom-full left-2 right-2 sm:left-4 sm:right-4 mb-1.5 max-h-[min(14rem,42dvh)] overflow-y-auto rounded-2xl glass-surface border border-white/15 shadow-2xl p-1.5 z-30 animate-menuReveal"
             ></div>
 
             <!-- Emoji & Sticker Picker Popover (Composer) -->
             <div
               id="expressionPicker"
-              class="hidden absolute bottom-full right-2 sm:right-4 mb-1.5 w-[calc(100vw-16px)] max-w-sm rounded-2xl glass-surface border border-white/15 shadow-2xl p-3 z-30 space-y-2 animate-menuReveal"
+              class="hidden absolute bottom-full right-2 sm:right-4 mb-1.5 w-[calc(100vw-16px)] max-w-sm max-h-[min(24rem,56dvh)] overflow-y-auto rounded-2xl glass-surface border border-white/15 shadow-2xl p-3 z-30 space-y-2 animate-menuReveal"
             >
               <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
                 <div class="flex items-center gap-1">
-                  <button type="button" data-picker-tab="unicode" class="picker-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/15 text-white" data-i18n="standard">Standard</button>
-                  <button type="button" data-picker-tab="emojis" class="picker-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-white/10" data-i18n="emojis">Emojis</button>
-                  <button type="button" data-picker-tab="stickers" class="picker-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-white/10" data-i18n="stickers">Stickers</button>
+                  <button type="button" data-picker-tab="unicode" class="picker-tab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-white/15 text-white" data-i18n="standard">Standard</button>
+                  <button type="button" data-picker-tab="emojis" class="picker-tab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-bold text-slate-300 hover:bg-white/10" data-i18n="emojis">Emojis</button>
+                  <button type="button" data-picker-tab="stickers" class="picker-tab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-bold text-slate-300 hover:bg-white/10" data-i18n="stickers">Stickers</button>
                 </div>
                 <button id="pickerOpenStudioBtn" type="button" class="px-2 py-1 rounded-lg bg-fuchsia-500/20 text-fuchsia-200 text-[10px] font-bold hover:bg-fuchsia-500/35">
                   + Create
@@ -1550,7 +1596,7 @@
                 type="search"
                 autocomplete="off"
                 placeholder="Filter emojis or stickers..."
-                class="w-full rounded-xl bg-black/45 border border-white/15 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none"
+                class="w-full rounded-xl bg-black/45 border border-white/15 px-3 py-1.5 text-[11.5px] text-white placeholder-slate-500 focus:outline-none"
               />
               <div id="pickerGrid" class="max-h-52 overflow-y-auto grid grid-cols-6 gap-1.5"></div>
             </div>
@@ -1558,14 +1604,14 @@
             <form
               id="composerForm"
               autocomplete="off"
-              class="glass-card rounded-2xl px-1.5 sm:px-2 py-1 flex items-center gap-0.5 sm:gap-1 focus-within:border-white/25"
+              class="glass-card rounded-2xl px-1.5 sm:px-2 py-1 flex items-end gap-0.5 sm:gap-1 focus-within:border-white/25"
             >
               <input id="attachmentInput" type="file" multiple class="hidden" />
               <button
                 id="attachBtn"
                 type="button"
                 title="Attach files"
-                class="h-8 w-8 sm:h-9 sm:w-9 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 shrink-0"
+                class="h-8 w-8 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 shrink-0"
               >
                 <i data-lucide="paperclip" class="w-4 h-4"></i>
               </button>
@@ -1574,7 +1620,7 @@
                 id="mentionBtn"
                 type="button"
                 title="Mention @everyone, roles, or members"
-                class="h-8 w-8 sm:h-9 sm:w-9 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 shrink-0 font-mono text-sm font-bold leading-none"
+                class="h-8 w-8 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 shrink-0 font-mono text-[13px] font-bold leading-none"
               >
                 @
               </button>
@@ -1593,17 +1639,17 @@
                 data-bwignore="true"
                 data-form-type="other"
                 placeholder="Message..."
-                class="chat-composer-textarea flex-1 min-w-0 bg-transparent text-[13px] sm:text-sm text-white placeholder-slate-400 focus:outline-none px-1 py-1.5 disabled:opacity-50"
+                class="chat-composer-textarea flex-1 min-w-0 bg-transparent text-[12px] sm:text-[12.5px] text-white placeholder-slate-400 focus:outline-none px-1 py-1.5 disabled:opacity-50"
               ></textarea>
 
-              <span id="charCounter" class="hidden sm:inline text-[10px] font-mono text-slate-500 shrink-0 px-0.5">0/2000</span>
+              <span id="charCounter" class="hidden sm:inline self-center text-[9.5px] font-mono text-slate-500 shrink-0 px-0.5">0/2000</span>
 
               <button
                 id="voicemailQuickBtn"
                 type="button"
                 title="Record Voicemail / Voice Note"
                 data-i18n-title="record_voicemail"
-                class="h-8 w-8 sm:h-9 sm:w-9 rounded-xl text-rose-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 shrink-0"
+                class="h-8 w-8 rounded-xl text-rose-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 shrink-0"
               >
                 <i data-lucide="mic" class="w-4 h-4"></i>
               </button>
@@ -1612,7 +1658,7 @@
                 id="emojiPickerBtn"
                 type="button"
                 title="Emojis &amp; Stickers"
-                class="h-8 w-8 sm:h-9 sm:w-9 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 shrink-0"
+                class="h-8 w-8 rounded-xl text-slate-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition active:scale-95 shrink-0"
               >
                 <i data-lucide="smile" class="w-4 h-4"></i>
               </button>
@@ -1621,7 +1667,7 @@
                 id="sendBtn"
                 type="submit"
                 title="Send message"
-                class="h-8 w-8 sm:h-9 sm:w-auto sm:px-3.5 rounded-xl btn-accent flex items-center justify-center gap-1.5 text-xs font-bold shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
+                class="h-8 w-8 sm:w-auto sm:px-3 rounded-xl btn-accent flex items-center justify-center gap-1.5 text-[11.5px] font-bold shrink-0 disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 <i data-lucide="send" class="w-3.5 h-3.5"></i>
                 <span class="hidden sm:inline" data-i18n="send">Send</span>
@@ -1635,13 +1681,13 @@
           id="memberSidebar"
           class="hidden w-[82vw] max-w-[280px] lg:w-64 xl:w-72 glass-surface border-l flex-col shrink-0 z-40 lg:z-10 fixed lg:static inset-y-0 right-0"
         >
-          <div class="h-12 sm:h-14 px-3.5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
+          <div class="h-12 sm:h-[52px] px-3.5 border-b border-white/10 flex items-center justify-between gap-2 shrink-0">
             <div class="flex items-center gap-2 min-w-0">
               <i data-lucide="users" class="w-4 h-4 text-emerald-300 shrink-0"></i>
               <h3 class="text-xs font-extrabold text-white truncate" data-i18n="member_list">Member List</h3>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <span id="memberCountPill" class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-slate-300 border border-white/10">0</span>
+              <span id="memberCountPill" class="text-[9.5px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-slate-300 border border-white/10">0</span>
               <button id="closeMemberSidebarBtn" type="button" class="lg:hidden w-7 h-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10">
                 <i data-lucide="x" class="w-4 h-4"></i>
               </button>
@@ -1657,7 +1703,7 @@
               class="w-full rounded-xl bg-black/40 border border-white/15 px-2.5 py-1.5 text-[11px] text-white placeholder-slate-500 focus:outline-none"
             />
           </div>
-          <div id="memberListBody" class="flex-1 overflow-y-auto p-2.5 space-y-3"></div>
+          <div id="memberListBody" class="flex-1 overflow-y-auto p-2.5 space-y-2.5"></div>
         </aside>
       </section>
     </main>
@@ -1718,13 +1764,13 @@
   <!-- MESSAGE REACTION PICKER POPOVER -->
   <div
     id="reactionPicker"
-    class="hidden fixed z-[52] w-[calc(100vw-16px)] max-w-sm rounded-2xl glass-surface border border-white/15 shadow-2xl p-3 space-y-2.5 animate-menuReveal"
+    class="hidden fixed z-[52] w-[calc(100vw-16px)] max-w-sm max-h-[calc(100dvh-16px)] overflow-y-auto rounded-2xl glass-surface border border-white/15 shadow-2xl p-3 space-y-2.5 animate-menuReveal"
   >
     <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
       <div class="flex items-center gap-1">
-        <button type="button" data-react-tab="standard" class="react-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/15 text-white" data-i18n="standard">Standard</button>
-        <button type="button" data-react-tab="guild" class="react-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-white/10" data-i18n="this_server">This Server</button>
-        <button type="button" data-react-tab="all" class="react-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-white/10" data-i18n="all_servers">All Servers</button>
+        <button type="button" data-react-tab="standard" class="react-tab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-bold bg-white/15 text-white" data-i18n="standard">Standard</button>
+        <button type="button" data-react-tab="guild" class="react-tab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-bold text-slate-300 hover:bg-white/10" data-i18n="this_server">This Server</button>
+        <button type="button" data-react-tab="all" class="react-tab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-bold text-slate-300 hover:bg-white/10" data-i18n="all_servers">All Servers</button>
       </div>
       <button id="closeReactionPickerBtn" type="button" aria-label="Close reaction picker" class="w-6 h-6 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/10 shrink-0">
         <i data-lucide="x" class="w-3.5 h-3.5"></i>
@@ -1738,10 +1784,10 @@
       type="search"
       autocomplete="off"
       placeholder="Search emoji name (e.g. fire, heart, pepe)..."
-      class="w-full rounded-xl bg-black/45 border border-white/15 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-white/35"
+      class="w-full rounded-xl bg-black/45 border border-white/15 px-3 py-1.5 text-[11.5px] text-white placeholder-slate-500 focus:outline-none focus:border-white/35"
     />
 
-    <div id="reactionPickerBody" class="max-h-56 overflow-y-auto space-y-2 pr-0.5"></div>
+    <div id="reactionPickerBody" class="max-h-52 overflow-y-auto space-y-2 pr-0.5"></div>
 
     <form id="customReactionForm" autocomplete="off" class="pt-2 border-t border-white/10 flex items-center gap-1.5">
       <input
@@ -1749,7 +1795,7 @@
         type="text"
         autocomplete="off"
         placeholder="Or paste any OS emoji / <:name:id>..."
-        class="flex-1 min-w-0 rounded-xl bg-black/45 border border-white/15 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none"
+        class="flex-1 min-w-0 rounded-xl bg-black/45 border border-white/15 px-2.5 py-1.5 text-[11.5px] text-white placeholder-slate-500 focus:outline-none"
       />
       <button type="submit" class="px-3 py-1.5 rounded-xl btn-accent text-[11px] font-bold shrink-0" data-i18n="react">React</button>
     </form>
@@ -1761,64 +1807,64 @@
     role="menu"
     class="hidden fixed z-50 w-56 max-h-[calc(100dvh-20px)] overflow-y-auto rounded-2xl glass-surface border border-white/15 shadow-2xl p-1.5 animate-menuReveal"
   >
-    <button id="actionReplyBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition">
+    <button id="actionReplyBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-[11.5px] font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition">
       <i data-lucide="corner-up-left" class="w-4 h-4 text-emerald-400 shrink-0"></i>
       <span data-i18n="action_reply">Reply to Message</span>
     </button>
 
-    <button id="actionEditMsgBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-sky-200 hover:text-white hover:bg-sky-500/20 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
+    <button id="actionEditMsgBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-[11.5px] font-semibold text-sky-200 hover:text-white hover:bg-sky-500/20 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
       <i data-lucide="pencil" class="w-4 h-4 text-sky-400 shrink-0"></i>
       <span data-i18n="action_edit">Edit Message</span>
     </button>
 
-    <button id="actionReactBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
+    <button id="actionReactBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-[11.5px] font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
       <i data-lucide="smile-plus" class="w-4 h-4 text-amber-300 shrink-0"></i>
       <span data-i18n="action_react">Add Reaction...</span>
     </button>
 
-    <button id="actionPinMsgBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
+    <button id="actionPinMsgBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-[11.5px] font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
       <i data-lucide="pin" class="w-4 h-4 text-violet-300 shrink-0"></i>
       <span data-i18n="action_pin">Pin / Unpin Message</span>
     </button>
 
-    <button id="actionMemberRolesBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
+    <button id="actionMemberRolesBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-[11.5px] font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
       <i data-lucide="shield" class="w-4 h-4 text-indigo-300 shrink-0"></i>
       <span data-i18n="action_member_roles">Manage Member Roles</span>
     </button>
 
-    <button id="actionDmUserBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
+    <button id="actionDmUserBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-[11.5px] font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
       <i data-lucide="message-circle" class="w-4 h-4 text-fuchsia-400 shrink-0"></i>
       <span data-i18n="action_dm_user">Direct Message User</span>
     </button>
 
-    <button id="actionCopyIdBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition">
+    <button id="actionCopyIdBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-[11.5px] font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition">
       <i data-lucide="copy" class="w-4 h-4 text-sky-400 shrink-0"></i>
       <span data-i18n="action_copy_uid">Copy User ID</span>
     </button>
 
-    <button id="actionCopyMsgIdBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition">
+    <button id="actionCopyMsgIdBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-[11.5px] font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition">
       <i data-lucide="hash" class="w-4 h-4 text-indigo-400 shrink-0"></i>
       <span data-i18n="action_copy_mid">Copy Message ID</span>
     </button>
 
     <div class="my-1 h-px bg-white/10"></div>
 
-    <button id="actionDeleteMsgBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-rose-300 hover:text-white hover:bg-rose-500/25 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
+    <button id="actionDeleteMsgBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-[11.5px] font-semibold text-rose-300 hover:text-white hover:bg-rose-500/25 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
       <i data-lucide="trash-2" class="w-4 h-4 text-rose-400 shrink-0"></i>
       <span data-i18n="action_delete">Delete Message</span>
     </button>
 
-    <button id="actionTimeoutBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-amber-300 hover:text-white hover:bg-amber-500/25 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
+    <button id="actionTimeoutBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-[11.5px] font-semibold text-amber-300 hover:text-white hover:bg-amber-500/25 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
       <i data-lucide="clock" class="w-4 h-4 text-amber-400 shrink-0"></i>
       <span data-i18n="action_timeout">Timeout Member</span>
     </button>
 
-    <button id="actionKickBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-orange-300 hover:text-white hover:bg-orange-500/25 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
+    <button id="actionKickBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-[11.5px] font-semibold text-orange-300 hover:text-white hover:bg-orange-500/25 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
       <i data-lucide="user-minus" class="w-4 h-4 text-orange-400 shrink-0"></i>
       <span data-i18n="action_kick">Kick Member</span>
     </button>
 
-    <button id="actionBanBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-xs font-bold text-rose-400 hover:text-white hover:bg-rose-600/35 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
+    <button id="actionBanBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-[11.5px] font-bold text-rose-400 hover:text-white hover:bg-rose-600/35 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
       <i data-lucide="gavel" class="w-4 h-4 text-rose-400 shrink-0"></i>
       <span data-i18n="action_ban">Ban Member</span>
     </button>
@@ -2427,7 +2473,7 @@
       </div>
 
       <!-- Category Tabs Bar -->
-      <div class="px-3 sm:px-6 py-2 bg-black/25 border-b border-white/10 flex items-center gap-1.5 overflow-x-auto shrink-0">
+      <div class="no-scrollbar px-3 sm:px-6 py-2 bg-black/25 border-b border-white/10 flex items-center gap-1.5 overflow-x-auto shrink-0">
         <button type="button" data-settings-tab="connection" class="settings-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold btn-accent shrink-0 flex items-center gap-1.5">
           <i data-lucide="plug" class="w-3.5 h-3.5"></i>
           <span data-i18n="tab_connection">Connection</span>
@@ -2679,9 +2725,9 @@
             <div class="space-y-1">
               <div class="flex items-center justify-between text-xs">
                 <label for="fontSizeSlider" class="font-semibold text-slate-200">Base &amp; Message Font Size</label>
-                <span id="fontSizeLabel" class="font-mono text-sky-300">14px</span>
+                <span id="fontSizeLabel" class="font-mono text-sky-300">13px</span>
               </div>
-              <input id="fontSizeSlider" type="range" min="12" max="18" step="0.5" value="14" class="w-full h-1.5 accent-sky-400 cursor-pointer" />
+              <input id="fontSizeSlider" type="range" min="11" max="18" step="0.5" value="13" class="w-full h-1.5 accent-sky-400 cursor-pointer" />
             </div>
           </div>
         </div>
@@ -2824,17 +2870,17 @@
               <div class="space-y-1">
                 <div class="flex items-center justify-between text-xs">
                   <label for="msgSpacingSlider" class="font-semibold text-slate-200">Message Spacing</label>
-                  <span id="msgSpacingLabel" class="font-mono text-sky-300">5px</span>
+                  <span id="msgSpacingLabel" class="font-mono text-sky-300">4px</span>
                 </div>
-                <input id="msgSpacingSlider" type="range" min="2" max="16" value="5" class="w-full h-1.5 accent-sky-400 cursor-pointer" />
+                <input id="msgSpacingSlider" type="range" min="2" max="16" value="4" class="w-full h-1.5 accent-sky-400 cursor-pointer" />
               </div>
 
               <div class="space-y-1">
                 <div class="flex items-center justify-between text-xs">
                   <label for="avatarSizeSlider" class="font-semibold text-slate-200">Avatar Size</label>
-                  <span id="avatarSizeLabel" class="font-mono text-sky-300">30px</span>
+                  <span id="avatarSizeLabel" class="font-mono text-sky-300">28px</span>
                 </div>
-                <input id="avatarSizeSlider" type="range" min="22" max="42" step="2" value="30" class="w-full h-1.5 accent-sky-400 cursor-pointer" />
+                <input id="avatarSizeSlider" type="range" min="22" max="42" step="2" value="28" class="w-full h-1.5 accent-sky-400 cursor-pointer" />
               </div>
 
               <div class="space-y-1">
@@ -3061,7 +3107,7 @@
   </div>
 
   <!-- TOAST CONTAINER -->
-  <div id="toastContainer" class="fixed top-14 sm:top-auto sm:bottom-6 right-2.5 sm:right-4 z-[60] flex flex-col gap-2 max-w-xs w-[calc(100vw-20px)] pointer-events-none"></div>
+  <div id="toastContainer" class="fixed top-14 sm:top-auto sm:bottom-16 right-2.5 sm:right-4 z-[60] flex flex-col gap-2 max-w-xs w-[calc(100vw-20px)] pointer-events-none"></div>
 
   <script>
     const PERMS = {
@@ -3142,9 +3188,9 @@
     };
 
     const DENSITY_PRESETS = {
-      compact:     { gap: 3, padY: 5,  padX: 8,  subPadY: 1,   avatar: 26 },
-      comfortable: { gap: 5, padY: 7,  padX: 9,  subPadY: 1.5, avatar: 30 },
-      spacious:    { gap: 9, padY: 10, padX: 12, subPadY: 3,   avatar: 34 },
+      compact:     { gap: 3, padY: 4, padX: 8,  subPadY: 1,   avatar: 24 },
+      comfortable: { gap: 4, padY: 6, padX: 9,  subPadY: 1.5, avatar: 28 },
+      spacious:    { gap: 8, padY: 9, padX: 12, subPadY: 3,   avatar: 32 },
     };
 
     const FONT_FAMILIES = {
@@ -3622,15 +3668,15 @@
       patternStyle: 'default',
       patternOpacity: 100,
       fontFamily: 'jakarta',
-      fontSize: 14,
+      fontSize: 13,
       density: 'comfortable',
       operatorBio: '',
       operatorAccentColor: '#e11d48',
       sidebarStyle: 'glass',
       toolbarStyle: 'glass',
       sidebarWidth: 320,
-      msgSpacing: 5,
-      avatarSize: 30,
+      msgSpacing: 4,
+      avatarSize: 28,
       cornerRadius: 14,
       borderIntensity: 22,
       showHeaderSub: true,
@@ -4441,9 +4487,9 @@
       root.style.setProperty('--submsg-pad-y', `${dPreset.subPadY}px`);
 
       root.style.setProperty('--font-ui', FONT_FAMILIES[p.fontFamily] || FONT_FAMILIES.jakarta);
-      const baseFs = Number(p.fontSize) || 14;
+      const baseFs = Number(p.fontSize) || 13;
       root.style.setProperty('--ui-font-size', `${baseFs}px`);
-      root.style.setProperty('--msg-font-size', `${Math.max(11, baseFs - 1.5)}px`);
+      root.style.setProperty('--msg-font-size', `${Math.max(10.5, baseFs - 1.5)}px`);
 
       root.style.setProperty('--sidebar-width', `${Number(p.sidebarWidth) || 320}px`);
       root.style.setProperty('--msg-gap', `${Number(p.msgSpacing ?? dPreset.gap)}px`);
@@ -4532,11 +4578,11 @@
       const pos = state.prefs.toastPosition || 'responsive';
       const base = 'fixed z-[60] flex flex-col gap-2 max-w-xs w-[calc(100vw-20px)] pointer-events-none';
       const posMap = {
-        'responsive': 'top-14 sm:top-auto sm:bottom-6 right-2.5 sm:right-4',
+        'responsive': 'top-14 sm:top-auto sm:bottom-16 right-2.5 sm:right-4',
         'top-right': 'top-14 right-2.5 sm:right-4',
         'top-center': 'top-14 left-1/2 -translate-x-1/2',
-        'bottom-right': 'bottom-16 sm:bottom-6 right-2.5 sm:right-4',
-        'bottom-center': 'bottom-16 sm:bottom-6 left-1/2 -translate-x-1/2',
+        'bottom-right': 'bottom-16 right-2.5 sm:right-4',
+        'bottom-center': 'bottom-16 left-1/2 -translate-x-1/2',
       };
       dom.toastContainer.className = `${base} ${posMap[pos] || posMap.responsive}`;
     }
@@ -4855,7 +4901,7 @@
       const badge = document.createElement('span');
       badge.className = 'role-badge';
       const dot = document.createElement('span');
-      dot.className = 'w-2 h-2 rounded-full shrink-0';
+      dot.className = 'w-1.5 h-1.5 rounded-full shrink-0';
 
       const nameSpan = document.createElement('span');
       nameSpan.className = 'truncate';
@@ -4896,7 +4942,7 @@
         if (roles.length > maxVisible) {
           const toggle = document.createElement('button');
           toggle.type = 'button';
-          toggle.className = 'px-1.5 py-0.5 rounded-full text-[9px] font-mono bg-white/10 hover:bg-white/20 text-slate-300';
+          toggle.className = 'px-1.5 py-0.5 rounded-full text-[8.5px] font-mono bg-white/10 hover:bg-white/20 text-slate-300';
           toggle.textContent = expanded ? '−' : `+${roles.length - maxVisible}`;
           toggle.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -5311,7 +5357,7 @@
       const dotCls = dotMap[state.presenceStatus] || 'bg-slate-400';
       const labelTxt = labelMap[state.presenceStatus] || t('status_invisible');
 
-      dom.botPresenceDot.className = `absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-slate-950 ${dotCls}`;
+      dom.botPresenceDot.className = `absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-slate-950 ${dotCls}`;
       dom.mobPresenceDot.className = `w-2.5 h-2.5 rounded-full ${dotCls}`;
 
       const actSummary = state.activityType !== 'none' && state.activityText.trim()
@@ -6990,7 +7036,7 @@
       dom.brandHomeBtn.classList.toggle('ring-2', state.viewMode === 'home');
       dom.brandHomeBtn.classList.toggle('ring-white/60', state.viewMode === 'home');
 
-      dom.dmNavBtn.className = `relative w-11 h-11 rounded-2xl flex items-center justify-center transition shrink-0 border ${
+      dom.dmNavBtn.className = `relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center transition shrink-0 border ${
         state.viewMode === 'dm'
           ? 'btn-accent border-white/40 scale-105'
           : 'bg-white/5 hover:bg-white/10 text-slate-200 border-white/10'
@@ -7056,7 +7102,7 @@
       dom.botPermSummary.textContent = 'DASHBOARD';
       dom.guildPermsStrip.innerHTML = `<span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/10">${escapeHtml(t('select_server_or_dm'))}</span>`;
       dom.channelList.innerHTML = `
-        <div class="text-xs text-slate-400 py-8 px-3 text-center leading-relaxed">
+        <div class="text-[11.5px] text-slate-400 py-8 px-3 text-center leading-relaxed">
           ${escapeHtml(t('sidebar_empty_hint'))}
         </div>
       `;
@@ -7272,7 +7318,7 @@
 
       dom.channelList.innerHTML = '';
       if (!state.dmChannels.length) {
-        dom.channelList.innerHTML = `<p class="text-xs text-slate-500 text-center py-8 px-3">${escapeHtml(t('no_cached_dms'))}</p>`;
+        dom.channelList.innerHTML = `<p class="text-[11.5px] text-slate-500 text-center py-8 px-3">${escapeHtml(t('no_cached_dms'))}</p>`;
         return;
       }
 
@@ -7281,16 +7327,16 @@
         const unreadInfo = state.unreadByChannel.get(dm.id);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `w-full px-2.5 py-2 rounded-xl flex items-center gap-2.5 text-left transition ${
+        btn.className = `w-full px-2.5 py-1.5 rounded-xl flex items-center gap-2.5 text-left transition ${
           active ? 'btn-accent text-white' : 'text-slate-300 hover:text-white hover:bg-white/10'
         }`;
         btn.innerHTML = `
-          <img src="${escapeHtml(getAvatarUrl(dm.recipient))}" alt="" class="w-8 h-8 rounded-full object-cover border border-white/15 shrink-0" />
+          <img src="${escapeHtml(getAvatarUrl(dm.recipient))}" alt="" class="w-7 h-7 rounded-full object-cover border border-white/15 shrink-0" />
           <div class="min-w-0 flex-1">
-            <p class="text-xs font-bold truncate">${escapeHtml(getDisplayName(dm.recipient))}</p>
+            <p class="text-[11.5px] font-bold truncate">${escapeHtml(getDisplayName(dm.recipient))}</p>
             <p class="text-[10px] opacity-75 truncate">${escapeHtml(dm.preview || `ID: ${dm.recipient.id}`)}</p>
           </div>
-          ${unreadInfo?.unread ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold shrink-0">${unreadInfo.unread}</span>` : ''}
+          ${unreadInfo?.unread ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9.5px] font-bold shrink-0">${unreadInfo.unread}</span>` : ''}
         `;
         btn.addEventListener('click', () => openDmChannelObject(dm));
         dom.channelList.appendChild(btn);
@@ -7399,7 +7445,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.title = guild.name;
-        btn.className = `relative w-11 h-11 rounded-2xl flex items-center justify-center font-bold text-xs transition shrink-0 overflow-hidden border ${
+        btn.className = `relative w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center font-bold text-xs transition shrink-0 overflow-hidden border ${
           isSelected ? 'btn-accent border-white/40 scale-105' : 'bg-white/5 hover:bg-white/10 text-slate-200 border-white/10'
         }`;
 
@@ -7418,7 +7464,7 @@
 
         if (stats.mentions > 0) {
           const mBadge = document.createElement('span');
-          mBadge.className = 'absolute -bottom-1 right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center border border-slate-950 pointer-events-none';
+          mBadge.className = 'absolute -bottom-1 right-1.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold flex items-center justify-center border border-slate-950 pointer-events-none';
           mBadge.textContent = stats.mentions > 9 ? '9+' : String(stats.mentions);
           wrap.appendChild(mBadge);
         }
@@ -7538,7 +7584,7 @@
       dom.guildPermsStrip.innerHTML = '';
       checks.forEach((c) => {
         const span = document.createElement('span');
-        span.className = `px-2 py-0.5 rounded-md font-mono text-[10px] border ${
+        span.className = `px-2 py-0.5 rounded-md font-mono text-[9.5px] border ${
           c.ok ? 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300' : 'bg-white/5 border-white/10 text-slate-500'
         }`;
         span.textContent = `${c.ok ? '✓' : '×'} ${c.label}`;
@@ -7696,7 +7742,7 @@
       dom.memberListBody.innerHTML = '';
 
       if (!sortedGroups.length) {
-        dom.memberListBody.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No matching members cached. Ensure GUILD_MEMBERS intent is enabled.</p>';
+        dom.memberListBody.innerHTML = '<p class="text-[11.5px] text-slate-400 text-center py-6">No matching members cached. Ensure GUILD_MEMBERS intent is enabled.</p>';
         return;
       }
 
@@ -7705,7 +7751,7 @@
         section.className = 'space-y-1';
 
         const header = document.createElement('div');
-        header.className = 'px-1.5 pt-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center justify-between';
+        header.className = 'px-1.5 pt-1 text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center justify-between';
         header.innerHTML = `<span class="truncate">${escapeHtml(grp.label)} — ${grp.members.length}</span>`;
         section.appendChild(header);
 
@@ -7719,7 +7765,7 @@
           const avatar = document.createElement('img');
           avatar.src = getAvatarUrl(m.user);
           avatar.alt = '';
-          avatar.className = 'w-8 h-8 rounded-full object-cover border border-white/15 shrink-0 mt-0.5';
+          avatar.className = 'w-7 h-7 rounded-full object-cover border border-white/15 shrink-0 mt-0.5';
 
           const info = document.createElement('div');
           info.className = 'min-w-0 flex-1';
@@ -7727,14 +7773,14 @@
           const nameRow = document.createElement('div');
           nameRow.className = 'flex items-center gap-1.5 min-w-0';
           const nameSpan = document.createElement('span');
-          nameSpan.className = 'text-xs font-bold text-slate-100 truncate';
+          nameSpan.className = 'text-[11.5px] font-bold text-slate-100 truncate';
           nameSpan.textContent = name;
           applyRoleColorToNameEl(nameSpan, roleStyle);
           nameRow.appendChild(nameSpan);
 
           if (m.user.bot) {
             const bTag = document.createElement('span');
-            bTag.className = 'px-1 py-[1px] rounded text-[9px] font-mono font-bold bg-indigo-500/30 text-indigo-200 shrink-0';
+            bTag.className = 'px-1 py-[1px] rounded text-[8.5px] font-mono font-bold bg-indigo-500/30 text-indigo-200 shrink-0';
             bTag.textContent = 'BOT';
             nameRow.appendChild(bTag);
           }
@@ -7757,7 +7803,7 @@
       dom.channelList.innerHTML = '';
       const allShowable = [...state.channels, ...state.voiceChannels].sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
       if (!allShowable.length) {
-        dom.channelList.innerHTML = '<p class="text-xs text-slate-500 text-center py-8">No viewable channels found.</p>';
+        dom.channelList.innerHTML = '<p class="text-[11.5px] text-slate-500 text-center py-8">No viewable channels found.</p>';
         return;
       }
 
@@ -7775,7 +7821,7 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.title = ch.topic ? ch.topic : `#${ch.name}`;
-          btn.className = `relative w-full px-2.5 py-2 rounded-xl flex items-center gap-2 text-xs transition text-left ${
+          btn.className = `relative w-full px-2.5 py-1.5 rounded-xl flex items-center gap-2 text-[11.5px] transition text-left ${
             isSelected
               ? 'btn-accent text-white font-bold'
               : hasUnread
@@ -7784,7 +7830,7 @@
           }`;
           btn.innerHTML = `
             ${hasUnread ? '<span class="w-1.5 h-1.5 rounded-full bg-white shrink-0"></span>' : ''}
-            <i data-lucide="${ch.type === 5 ? 'megaphone' : 'hash'}" class="w-4 h-4 opacity-80 shrink-0"></i>
+            <i data-lucide="${ch.type === 5 ? 'megaphone' : 'hash'}" class="w-3.5 h-3.5 opacity-80 shrink-0"></i>
             <span class="truncate flex-1">${escapeHtml(ch.name)}</span>
             ${ch.nsfw ? '<span class="text-[9px] px-1 rounded bg-rose-500/25 text-rose-200 font-mono">18+</span>' : ''}
             ${hasMentions ? `<span class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold shrink-0">@${unreadInfo.mentions}</span>` : (hasUnread ? `<span class="px-1.5 py-0.5 rounded-full bg-sky-500/30 text-sky-100 text-[9px] font-bold shrink-0">${unreadInfo.unread}</span>` : '')}
@@ -7800,13 +7846,13 @@
 
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `w-full px-2.5 py-2 rounded-xl flex items-center gap-2 text-xs font-semibold transition text-left ${
+          btn.className = `w-full px-2.5 py-1.5 rounded-xl flex items-center gap-2 text-[11.5px] font-semibold transition text-left ${
             isConnectedHere ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/30' : 'text-slate-300 hover:text-white hover:bg-white/10'
           }`;
           btn.innerHTML = `
-            <i data-lucide="${ch.type === 13 ? 'radio' : 'volume-2'}" class="w-4 h-4 opacity-80 shrink-0"></i>
+            <i data-lucide="${ch.type === 13 ? 'radio' : 'volume-2'}" class="w-3.5 h-3.5 opacity-80 shrink-0"></i>
             <span class="truncate flex-1">${escapeHtml(ch.name)}</span>
-            ${occupants.length ? `<span class="text-[10px] font-mono px-1.5 rounded bg-white/10 text-slate-300">${occupants.length}</span>` : ''}
+            ${occupants.length ? `<span class="text-[9.5px] font-mono px-1.5 rounded bg-white/10 text-slate-300">${occupants.length}</span>` : ''}
           `;
           btn.addEventListener('click', () => joinVoiceChannel(ch));
           wrap.appendChild(btn);
@@ -7817,7 +7863,7 @@
             occupants.forEach((vs) => {
               const u = vs.member?.user || state.userCache.get(vs.user_id) || { id: vs.user_id, username: `User ${vs.user_id}` };
               const row = document.createElement('div');
-              row.className = 'flex items-center gap-1.5 text-[11px] text-slate-400 py-0.5';
+              row.className = 'flex items-center gap-1.5 text-[10.5px] text-slate-400 py-0.5';
               row.innerHTML = `
                 <img src="${escapeHtml(getAvatarUrl(u))}" alt="" class="w-4 h-4 rounded-full object-cover shrink-0" />
                 <span class="truncate">${escapeHtml(getDisplayName(u, vs.member))}</span>
@@ -7840,7 +7886,7 @@
 
         const catBtn = document.createElement('button');
         catBtn.type = 'button';
-        catBtn.className = 'w-full px-1.5 pt-3 pb-1 flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-400 hover:text-slate-200 transition';
+        catBtn.className = 'w-full px-1.5 pt-2.5 pb-1 flex items-center gap-1 text-[9.5px] font-extrabold uppercase tracking-wider text-slate-400 hover:text-slate-200 transition';
         catBtn.innerHTML = `
           <i data-lucide="${collapsed ? 'chevron-right' : 'chevron-down'}" class="w-3 h-3 shrink-0"></i>
           <span class="truncate">${escapeHtml(cat.name)}</span>
@@ -7905,7 +7951,7 @@
           <img src="${escapeHtml(getAvatarUrl(author))}" alt="" class="w-7 h-7 rounded-full object-cover border border-white/15 shrink-0" />
           <div class="min-w-0">
             <span class="pin-author-name text-xs font-bold text-white truncate block">${escapeHtml(getDisplayName(author, member))}</span>
-            <span class="text-[10px] font-mono text-slate-400">${p.timestamp ? new Date(p.timestamp).toLocaleString() : ''}</span>
+            <span class="text-[9.5px] font-mono text-slate-400">${p.timestamp ? new Date(p.timestamp).toLocaleString() : ''}</span>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -7940,7 +7986,7 @@
 
       if (p.content) {
         const body = document.createElement('div');
-        body.className = 'msg-content text-xs text-slate-200 leading-relaxed break-words';
+        body.className = 'msg-content text-slate-200 leading-relaxed break-words';
         body.innerHTML = formatMessageBody(p.content);
         card.appendChild(body);
       }
@@ -8057,7 +8103,7 @@
               <span class="font-bold text-white">Channel Topic</span>
               <span class="font-mono text-[10px] text-slate-400">ID: ${escapeHtml(ch.id)}</span>
             </div>
-            <div class="msg-content text-xs text-slate-200 leading-relaxed">
+            <div class="msg-content text-slate-200 leading-relaxed">
               ${ch.topic ? formatMessageBody(ch.topic) : '<span class="text-slate-500 italic">No channel description set.</span>'}
             </div>
             <div class="flex flex-wrap gap-1.5 pt-1">
@@ -8186,7 +8232,7 @@
 
       if (embed.author?.name) {
         const authRow = document.createElement('div');
-        authRow.className = 'flex items-center gap-1.5 text-xs font-bold text-slate-200';
+        authRow.className = 'flex items-center gap-1.5 text-[11px] font-bold text-slate-200';
         const iconUrl = safeUrl(embed.author.icon_url);
         if (iconUrl) {
           const ico = document.createElement('img');
@@ -8203,7 +8249,7 @@
 
       if (embed.title) {
         const titleEl = document.createElement('div');
-        titleEl.className = 'text-xs sm:text-sm font-extrabold text-white break-words';
+        titleEl.className = 'text-[11.5px] sm:text-xs font-extrabold text-white break-words';
         const tUrl = safeUrl(embed.url);
         if (tUrl) {
           const link = document.createElement('a');
@@ -8221,7 +8267,7 @@
 
       if (embed.description) {
         const descEl = document.createElement('div');
-        descEl.className = 'msg-content text-slate-300 leading-relaxed break-words';
+        descEl.className = 'msg-content embed-text text-slate-300 break-words';
         descEl.innerHTML = formatMessageBody(embed.description);
         mainCol.appendChild(descEl);
       }
@@ -8233,8 +8279,8 @@
           const fBox = document.createElement('div');
           fBox.className = f.inline ? 'col-span-12 sm:col-span-4 min-w-0' : 'col-span-12 min-w-0';
           fBox.innerHTML = `
-            <p class="text-[11px] font-bold text-white mb-0.5 break-words">${escapeHtml(f.name || '')}</p>
-            <div class="msg-content text-[11px] text-slate-300 break-words">${formatMessageBody(f.value || '')}</div>
+            <p class="text-[10.5px] font-bold text-white mb-0.5 break-words">${escapeHtml(f.name || '')}</p>
+            <div class="msg-content embed-field-text text-slate-300 break-words">${formatMessageBody(f.value || '')}</div>
           `;
           fieldsGrid.appendChild(fBox);
         });
@@ -8284,7 +8330,7 @@
 
       if (embed.footer?.text || embed.timestamp) {
         const foot = document.createElement('div');
-        foot.className = 'flex items-center gap-2 pt-0.5 text-[10px] text-slate-400';
+        foot.className = 'flex items-center gap-2 pt-0.5 text-[9.5px] text-slate-400';
         const parts = [];
         if (embed.footer?.text) parts.push(embed.footer.text);
         if (embed.timestamp) {
@@ -8321,7 +8367,7 @@
         } else if (isAudio) {
           const wrap = document.createElement('div');
           wrap.className = 'p-1.5 rounded-xl bg-black/35 border border-white/10 w-full max-w-[260px] sm:max-w-sm space-y-1';
-          wrap.innerHTML = `<p class="text-[10.5px] font-mono text-slate-200 truncate">${escapeHtml(name)} (${formatBytes(att.size)})</p>`;
+          wrap.innerHTML = `<p class="text-[10px] font-mono text-slate-200 truncate">${escapeHtml(name)} (${formatBytes(att.size)})</p>`;
           const aud = document.createElement('audio');
           aud.src = url;
           aud.controls = true;
@@ -8344,8 +8390,8 @@
           card.innerHTML = `
             <div class="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-sky-300 shrink-0"><i data-lucide="file-down" class="w-4 h-4"></i></div>
             <div class="min-w-0 flex-1">
-              <p class="text-xs font-bold text-sky-300 truncate">${escapeHtml(name)}</p>
-              <p class="text-[10px] font-mono text-slate-400">${formatBytes(att.size)}</p>
+              <p class="text-[11.5px] font-bold text-sky-300 truncate">${escapeHtml(name)}</p>
+              <p class="text-[9.5px] font-mono text-slate-400">${formatBytes(att.size)}</p>
             </div>
           `;
           attBox.appendChild(card);
@@ -8376,7 +8422,7 @@
           box.appendChild(wrap);
         } else {
           const badge = document.createElement('span');
-          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-black/40 border border-white/10 text-xs text-slate-300';
+          badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-black/40 border border-white/10 text-[11px] text-slate-300';
           badge.textContent = `🎞️ [Lottie Sticker: ${st.name || st.id}]`;
           box.appendChild(badge);
         }
@@ -8444,8 +8490,11 @@
         if (top + menuH > window.innerHeight - 8) top = Math.max(8, rect.top - menuH - 6);
       }
 
-      menuEl.style.left = `${Math.max(8, left)}px`;
-      menuEl.style.top = `${Math.max(8, top)}px`;
+      left = Math.max(8, Math.min(left, Math.max(8, window.innerWidth - menuW - 8)));
+      top = Math.max(8, Math.min(top, Math.max(8, window.innerHeight - menuH - 8)));
+
+      menuEl.style.left = `${left}px`;
+      menuEl.style.top = `${top}px`;
     }
 
     function openReactionPicker(anchorEl, msg) {
@@ -8500,7 +8549,7 @@
       document.querySelectorAll('.react-tab-btn').forEach((b) => {
         const tab = b.dataset.reactTab;
         const active = tab === state.reactionTab;
-        b.className = `react-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold ${
+        b.className = `react-tab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-bold ${
           active ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10'
         }`;
         if (tab === 'guild') b.classList.toggle('hidden', state.viewMode !== 'guild');
@@ -8635,7 +8684,7 @@
       msg.reactions.forEach((r) => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `px-1.5 py-0.5 rounded-lg text-[11px] font-mono flex items-center gap-1 border transition ${
+        btn.className = `px-1.5 py-0.5 rounded-lg text-[10.5px] font-mono flex items-center gap-1 border transition ${
           r.me ? 'bg-sky-500/25 border-sky-400/50 text-sky-100' : 'bg-black/35 border-white/10 text-slate-300 hover:bg-white/10'
         }`;
         if (r.emoji?.id) {
@@ -8656,7 +8705,7 @@
         const addBtn = document.createElement('button');
         addBtn.type = 'button';
         addBtn.title = 'Add reaction';
-        addBtn.className = 'msg-quick-react-btn h-6 px-1.5 rounded-lg text-[11px] bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition';
+        addBtn.className = 'msg-quick-react-btn h-6 px-1.5 rounded-lg text-[10.5px] bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition';
         addBtn.innerHTML = '<i data-lucide="smile-plus" class="w-3 h-3"></i>';
         addBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -8699,12 +8748,12 @@
       const sub = document.createElement('div');
       sub.id = `msg-${msg.id}`;
       const isMention = isMessageMentioningMe(msg);
-      sub.className = `sub-msg-row group relative rounded-lg px-1.5 -mx-1.5 flex items-center justify-between gap-1.5 ${
+      sub.className = `sub-msg-row group relative rounded-lg px-1.5 -mx-1.5 flex items-start justify-between gap-1.5 ${
         !isClusterHead && isMention ? 'border-l-2 border-l-amber-400 bg-amber-500/10' : ''
       }`;
 
       const contentCol = document.createElement('div');
-      contentCol.className = 'flex-1 min-w-0';
+      contentCol.className = 'flex-1 min-w-0 max-w-full';
 
       if (state.editingMessageId === msg.id) {
         const editWrap = document.createElement('div');
@@ -8713,7 +8762,7 @@
         ta.rows = 2;
         ta.maxLength = 2000;
         ta.value = state.editingDraftText ?? msg.content ?? '';
-        ta.className = 'w-full rounded-xl bg-black/55 border border-sky-400/50 p-2 text-xs sm:text-sm text-white focus:outline-none resize-y';
+        ta.className = 'w-full rounded-xl bg-black/55 border border-sky-400/50 p-2 text-xs text-white focus:outline-none resize-y';
         ta.addEventListener('input', () => { state.editingDraftText = ta.value; });
 
         const btnRow = document.createElement('div');
@@ -8759,7 +8808,7 @@
         textDiv.innerHTML = formatMessageBody(msg.content);
         if (msg.edited_timestamp) {
           const ed = document.createElement('span');
-          ed.className = 'ml-1.5 text-[10px] font-mono text-slate-500';
+          ed.className = 'ml-1.5 text-[9.5px] font-mono text-slate-500';
           ed.textContent = '(edited)';
           textDiv.appendChild(ed);
         }
@@ -8773,7 +8822,7 @@
 
       if (!msg.content && !(msg.attachments?.length) && !(msg.embeds?.length) && !(msg.sticker_items?.length)) {
         const placeholder = document.createElement('p');
-        placeholder.className = 'text-xs italic text-slate-500';
+        placeholder.className = 'text-[11px] italic text-slate-500';
         const isOtherUser = state.botUser && msg.author && msg.author.id !== state.botUser.id;
         placeholder.textContent = (isOtherUser && (state.intents & 32768) === 0)
           ? '[Empty text — enable MESSAGE_CONTENT intent (32768) to read user text]'
@@ -8785,11 +8834,11 @@
 
       if (!isClusterHead) {
         const rightControls = document.createElement('div');
-        rightControls.className = 'flex items-center gap-0.5 shrink-0 self-center';
+        rightControls.className = 'flex items-center gap-0.5 shrink-0 self-start pt-0.5';
 
         if (msg.timestamp) {
           const subTime = document.createElement('span');
-          subTime.className = 'msg-timestamp hidden sm:inline text-[10px] font-mono text-slate-500 opacity-0 group-hover:opacity-100 transition mr-0.5';
+          subTime.className = 'msg-timestamp hidden sm:inline text-[9.5px] font-mono text-slate-500 opacity-0 group-hover:opacity-100 transition mr-0.5';
           subTime.textContent = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
           rightControls.appendChild(subTime);
         }
@@ -8872,7 +8921,7 @@
           const refAuthor = ref.author ? getDisplayName(ref.author) : 'Unknown';
           const refPreview = ref.content || (ref.attachments?.length ? '[attachment]' : '[embed]');
           const quote = document.createElement('div');
-          quote.className = 'flex items-center gap-1.5 text-[11px] text-slate-400 pl-2 border-l-2 border-sky-400/60 mb-1 cursor-pointer hover:text-slate-200 min-w-0';
+          quote.className = 'flex items-center gap-1.5 text-[10.5px] text-slate-400 pl-2 border-l-2 border-sky-400/60 mb-1 cursor-pointer hover:text-slate-200 min-w-0';
           quote.innerHTML = `
             <i data-lucide="corner-up-left" class="w-3 h-3 text-sky-400 shrink-0"></i>
             <span class="font-bold text-slate-300 shrink-0">${escapeHtml(refAuthor)}:</span>
@@ -8907,33 +8956,33 @@
         metaLeft.className = 'flex items-baseline gap-1.5 flex-wrap min-w-0 leading-tight';
 
         const nameSpan = document.createElement('span');
-        nameSpan.className = 'text-[12.5px] sm:text-[13px] font-bold text-white truncate max-w-[56vw] sm:max-w-none';
+        nameSpan.className = 'text-[12px] sm:text-[12.5px] font-bold text-white truncate max-w-[56vw] sm:max-w-none';
         nameSpan.textContent = displayName;
         applyRoleColorToNameEl(nameSpan, roleStyle);
         metaLeft.appendChild(nameSpan);
 
         if (author.bot) {
           const botTag = document.createElement('span');
-          botTag.className = 'px-1 py-[1px] rounded text-[9px] font-mono font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30';
+          botTag.className = 'px-1 py-[0.5px] rounded text-[8.5px] font-mono font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/30';
           botTag.textContent = 'BOT';
           metaLeft.appendChild(botTag);
         }
 
         if (clusterHasMention) {
           const mentionPill = document.createElement('span');
-          mentionPill.className = 'px-1 py-[1px] rounded text-[9px] font-mono font-extrabold bg-amber-500/25 text-amber-200 border border-amber-400/40';
+          mentionPill.className = 'px-1 py-[0.5px] rounded text-[8.5px] font-mono font-extrabold bg-amber-500/25 text-amber-200 border border-amber-400/40';
           mentionPill.textContent = `@ ${t('mention_badge')}`;
           metaLeft.appendChild(mentionPill);
         }
 
         const timeSpan = document.createElement('span');
-        timeSpan.className = 'msg-timestamp text-[10px] font-mono text-slate-400';
+        timeSpan.className = 'msg-timestamp text-[9.5px] font-mono text-slate-400';
         timeSpan.textContent = timestamp;
         metaLeft.appendChild(timeSpan);
 
         if (head.pinned) {
           const pinTag = document.createElement('span');
-          pinTag.className = 'text-[10px] font-mono text-amber-300';
+          pinTag.className = 'text-[9.5px] font-mono text-amber-300';
           pinTag.textContent = '📌';
           metaLeft.appendChild(pinTag);
         }
@@ -9075,7 +9124,7 @@
           btn.innerHTML = `
             <div class="flex items-center gap-2 min-w-0">
               <img src="${escapeHtml(it.avatar)}" alt="" class="w-6 h-6 rounded-full object-cover shrink-0" />
-              <span class="text-xs font-bold text-white truncate">${escapeHtml(it.label)}</span>
+              <span class="text-[11.5px] font-bold text-white truncate">${escapeHtml(it.label)}</span>
             </div>
             <span class="text-[10px] font-mono text-slate-400 truncate">${escapeHtml(it.sub)}</span>
           `;
@@ -9083,7 +9132,7 @@
           btn.innerHTML = `
             <div class="flex items-center gap-2 min-w-0">
               <span class="w-3 h-3 rounded-full shrink-0" style="background:${it.color}"></span>
-              <span class="text-xs font-bold truncate" style="color:${it.color}">${escapeHtml(it.label)}</span>
+              <span class="text-[11.5px] font-bold truncate" style="color:${it.color}">${escapeHtml(it.label)}</span>
             </div>
             <span class="text-[10px] text-slate-400">${escapeHtml(it.sub)}</span>
           `;
@@ -9091,7 +9140,7 @@
           btn.innerHTML = `
             <div class="flex items-center gap-2 min-w-0">
               <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-mono font-bold">${it.badge}</span>
-              <span class="text-xs font-bold text-amber-200">${escapeHtml(it.label)}</span>
+              <span class="text-[11.5px] font-bold text-amber-200">${escapeHtml(it.label)}</span>
             </div>
             <span class="text-[10px] text-slate-400 truncate">${escapeHtml(it.sub)}</span>
           `;
@@ -9126,7 +9175,7 @@
       const q = dom.pickerSearchInput.value.trim().toLowerCase();
       document.querySelectorAll('.picker-tab-btn').forEach((b) => {
         const active = b.dataset.pickerTab === state.pickerTab;
-        b.className = `picker-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold ${
+        b.className = `picker-tab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-bold ${
           active ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10'
         }`;
       });
@@ -9832,7 +9881,7 @@
 
       dom.searchStatusLine.textContent = statusLabel;
       if (!matches.length) {
-        dom.searchResultsList.innerHTML = '<p class="text-xs text-slate-400 py-2">No matching messages found.</p>';
+        dom.searchResultsList.innerHTML = '<p class="text-[11.5px] text-slate-400 py-2">No matching messages found.</p>';
         return;
       }
 
@@ -9843,11 +9892,11 @@
         const preview = m.content || (m.attachments?.length ? `[${m.attachments.length} file(s)]` : '[embed]');
         row.innerHTML = `
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2 text-[11px]">
+            <div class="flex items-center gap-2 text-[10.5px]">
               <span class="font-bold text-white truncate">${escapeHtml(getDisplayName(author, m.member))}</span>
               <span class="font-mono text-slate-400">${new Date(m.timestamp).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
             </div>
-            <p class="text-xs text-slate-300 truncate mt-0.5">${escapeHtml(preview)}</p>
+            <p class="text-[11.5px] text-slate-300 truncate mt-0.5">${escapeHtml(preview)}</p>
           </div>
           <div class="flex items-center gap-1 shrink-0">
             <button type="button" class="jump-res-btn px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-[10px] font-bold text-slate-200">Jump</button>
@@ -9903,6 +9952,7 @@
       if (left + menuW > window.innerWidth - 10) left = window.innerWidth - menuW - 10;
       let top = rect.bottom + 6;
       if (top + menuH > window.innerHeight - 10) top = Math.max(10, rect.top - menuH - 6);
+      top = Math.max(10, Math.min(top, Math.max(10, window.innerHeight - menuH - 10)));
 
       dom.messageActionMenu.style.left = `${left}px`;
       dom.messageActionMenu.style.top = `${top}px`;
@@ -9985,7 +10035,7 @@
     function updateCharCounter() {
       const len = dom.messageInput.value.length;
       dom.charCounter.textContent = `${len}/2000`;
-      dom.charCounter.className = `hidden sm:inline text-[10px] font-mono shrink-0 px-0.5 ${len > 2000 ? 'text-rose-400 font-bold' : len > 1800 ? 'text-amber-300' : 'text-slate-500'}`;
+      dom.charCounter.className = `hidden sm:inline self-center text-[9.5px] font-mono shrink-0 px-0.5 ${len > 2000 ? 'text-rose-400 font-bold' : len > 1800 ? 'text-amber-300' : 'text-slate-500'}`;
     }
 
     function setReplyContext(msg) {
@@ -10037,7 +10087,7 @@
         chip.className = 'p-1.5 rounded-xl bg-black/35 border border-white/10 flex items-center gap-2 max-w-[210px]';
         const meta = document.createElement('div');
         meta.className = 'min-w-0 flex-1';
-        meta.innerHTML = `<p class="text-[11px] font-bold text-white truncate">${escapeHtml(file.name)}</p><p class="text-[10px] font-mono text-slate-400">${formatBytes(file.size)}</p>`;
+        meta.innerHTML = `<p class="text-[10.5px] font-bold text-white truncate">${escapeHtml(file.name)}</p><p class="text-[9.5px] font-mono text-slate-400">${formatBytes(file.size)}</p>`;
         const rmBtn = document.createElement('button');
         rmBtn.type = 'button';
         rmBtn.className = 'w-6 h-6 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-300 shrink-0';
