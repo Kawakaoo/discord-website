@@ -296,8 +296,8 @@
       </button>
 
       <div class="flex items-center gap-2 min-w-0">
-        <div class="h-8 w-8 sm:h-9 sm:w-9 rounded-xl flex items-center justify-center bg-white/5 border border-white/10 text-slate-300 shrink-0">
-          <i id="headerChannelIcon" data-lucide="ghost" class="w-4 h-4"></i>
+        <div id="headerChannelIconWrap" class="h-8 w-8 sm:h-9 sm:w-9 rounded-xl flex items-center justify-center bg-white/5 border border-white/10 text-slate-300 shrink-0">
+          <i data-lucide="ghost" class="w-4 h-4"></i>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
@@ -325,7 +325,7 @@
       </div>
     </div>
 
-    <!-- Compact Context Controls (Profile, Presence & Settings live in lower-right docks) -->
+    <!-- Compact Context Controls -->
     <div class="flex items-center gap-1.5 shrink-0">
       <button
         id="openRolesBtn"
@@ -377,7 +377,7 @@
     </div>
   </header>
 
-  <!-- PROXY / SETUP BANNER -->
+  <!-- PROXY / SETUP / INTENT DIAGNOSTIC BANNER -->
   <div
     id="setupBanner"
     class="hidden px-3 sm:px-4 py-2 bg-amber-500/12 border-b border-amber-400/25 text-amber-200 text-xs flex items-center justify-between gap-3 z-10 shrink-0"
@@ -388,13 +388,22 @@
         Configure your Bot Token and Cloudflare Worker Proxy URL (ending in /v10) to start.
       </span>
     </div>
-    <button
-      id="bannerConfigureBtn"
-      type="button"
-      class="px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-100 font-semibold shrink-0 transition"
-    >
-      Configure
-    </button>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button
+        id="bannerSafeConnectBtn"
+        type="button"
+        class="hidden px-2.5 py-1 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/35 text-emerald-100 font-semibold shrink-0 transition"
+      >
+        Connect Safe Mode
+      </button>
+      <button
+        id="bannerConfigureBtn"
+        type="button"
+        class="px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/30 text-amber-100 font-semibold shrink-0 transition"
+      >
+        Configure
+      </button>
+    </div>
   </div>
 
   <!-- MAIN WORKSPACE -->
@@ -660,7 +669,7 @@
                 </span>
               </div>
               <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-2xl">
-                Monitor servers, customize live presence, join voice channels, manage roles, build emojis and stickers, edit bot messages, and moderate silently through your Worker proxy.
+                Monitor servers in real time, react with any standard or server emoji, customize live presence, join voice channels, manage roles, build emojis and stickers, edit bot messages, and moderate silently through your Worker proxy.
               </p>
             </div>
           </div>
@@ -719,8 +728,8 @@
               <span>Gateway Intents</span>
               <i data-lucide="cpu" class="w-4 h-4 text-emerald-400"></i>
             </div>
-            <p id="statIntentsVal" class="text-2xl font-extrabold font-mono text-white">37507</p>
-            <p class="text-[11px] text-slate-400">Guilds + Voice + Content + DMs</p>
+            <p id="statIntentsVal" class="text-2xl font-extrabold font-mono text-white">46731</p>
+            <p class="text-[11px] text-slate-400">Guilds + Voice + Reactions + Content + DMs</p>
           </div>
         </div>
 
@@ -855,7 +864,7 @@
           class="hidden absolute bottom-24 right-4 sm:right-6 z-20 px-3.5 py-2 rounded-full btn-accent text-xs font-bold flex items-center gap-1.5 shadow-xl animate-popIn"
         >
           <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
-          <span>Jump to Latest</span>
+          <span id="jumpLatestLabel">Jump to Latest</span>
         </button>
 
         <!-- Reply Context Bar -->
@@ -896,7 +905,7 @@
             class="hidden absolute bottom-full left-2.5 right-2.5 sm:left-6 sm:right-6 mb-2 max-h-60 overflow-y-auto rounded-2xl glass-surface border border-white/15 shadow-2xl p-1.5 z-30 animate-menuReveal"
           ></div>
 
-          <!-- Emoji & Sticker Picker Popover -->
+          <!-- Emoji & Sticker Picker Popover (Composer) -->
           <div
             id="expressionPicker"
             class="hidden absolute bottom-full right-2.5 sm:right-6 mb-2 w-[92vw] max-w-sm rounded-2xl glass-surface border border-white/15 shadow-2xl p-3 z-30 space-y-2.5 animate-menuReveal"
@@ -1026,6 +1035,48 @@
     </div>
   </nav>
 
+  <!-- MESSAGE REACTION PICKER POPOVER (STANDARD + ALL SERVER EMOJIS) -->
+  <div
+    id="reactionPicker"
+    class="hidden fixed z-[52] w-[92vw] max-w-sm rounded-2xl glass-surface border border-white/15 shadow-2xl p-3 space-y-2.5 animate-menuReveal"
+  >
+    <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+      <div class="flex items-center gap-1">
+        <button type="button" data-react-tab="standard" class="react-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white/15 text-white">Standard</button>
+        <button type="button" data-react-tab="guild" class="react-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-white/10">This Server</button>
+        <button type="button" data-react-tab="all" class="react-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-300 hover:bg-white/10">All Servers</button>
+      </div>
+      <button id="closeReactionPickerBtn" type="button" aria-label="Close reaction picker" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-white/10">
+        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+      </button>
+    </div>
+
+    <!-- Quick Reactions Strip -->
+    <div id="reactionQuickBar" class="flex items-center justify-between gap-1 px-0.5"></div>
+
+    <!-- Filter Input -->
+    <input
+      id="reactionSearchInput"
+      type="text"
+      placeholder="Search emoji name (e.g. fire, heart, pepe)..."
+      class="w-full rounded-xl bg-black/45 border border-white/15 px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-white/35"
+    />
+
+    <!-- Emoji Grid -->
+    <div id="reactionPickerBody" class="max-h-56 overflow-y-auto space-y-2 pr-0.5"></div>
+
+    <!-- Paste / Type Any Unicode or Custom Emoji -->
+    <form id="customReactionForm" class="pt-2 border-t border-white/10 flex items-center gap-1.5">
+      <input
+        id="customReactionInput"
+        type="text"
+        placeholder="Or paste any OS emoji / <:name:id>..."
+        class="flex-1 min-w-0 rounded-xl bg-black/45 border border-white/15 px-2.5 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none"
+      />
+      <button type="submit" class="px-3 py-1.5 rounded-xl btn-accent text-[11px] font-bold shrink-0">React</button>
+    </form>
+  </div>
+
   <!-- MESSAGE '...' ACTION DROPDOWN -->
   <div
     id="messageActionMenu"
@@ -1044,7 +1095,7 @@
 
     <button id="actionReactBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
       <i data-lucide="smile-plus" class="w-4 h-4 text-amber-300 shrink-0"></i>
-      <span>Quick React 👍</span>
+      <span>Add Reaction...</span>
     </button>
 
     <button id="actionPinMsgBtn" type="button" role="menuitem" class="w-full px-3 py-2 rounded-xl text-left text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 flex items-center gap-2.5 transition disabled:opacity-40 disabled:pointer-events-none">
@@ -1400,13 +1451,16 @@
 
       <!-- Interactive Intents Builder -->
       <div class="space-y-2">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
           <label for="intentsInput" class="text-xs font-bold text-slate-200">Gateway Intents Bitfield</label>
-          <button id="presetIntentsBtn" type="button" class="text-[11px] font-semibold text-emerald-300 hover:underline">Use Recommended (37507)</button>
+          <div class="flex items-center gap-3">
+            <button id="unprivIntentsBtn" type="button" class="text-[11px] font-semibold text-sky-300 hover:underline">Unprivileged Only (13961)</button>
+            <button id="presetIntentsBtn" type="button" class="text-[11px] font-semibold text-emerald-300 hover:underline">Recommended (46731)</button>
+          </div>
         </div>
-        <input id="intentsInput" type="number" min="0" step="1" placeholder="37507" class="w-full rounded-xl bg-black/45 border border-white/15 px-3.5 py-2 text-xs font-mono text-white focus:outline-none" />
+        <input id="intentsInput" type="number" min="0" step="1" placeholder="46731" class="w-full rounded-xl bg-black/45 border border-white/15 px-3.5 py-2 text-xs font-mono text-white focus:outline-none" />
         <div id="intentsCheckGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-2.5 rounded-2xl bg-black/30 border border-white/10 text-[11px]"></div>
-        <p class="text-[10px] text-amber-200/80">* Privileged intents must also be enabled in your Discord Developer Portal.</p>
+        <p class="text-[10px] text-amber-200/80">* Privileged intents must be toggled AND saved in Discord Developer Portal (and approved if in 100+ servers).</p>
       </div>
 
       <div class="space-y-2">
@@ -1493,14 +1547,18 @@
     const INTENT_FLAGS = [
       { bit: 1, label: 'GUILDS (1)', priv: false },
       { bit: 2, label: 'GUILD_MEMBERS (2)', priv: true },
+      { bit: 8, label: 'GUILD_EXPRESSIONS (8)', priv: false },
       { bit: 128, label: 'GUILD_VOICE_STATES (128)', priv: false },
       { bit: 256, label: 'GUILD_PRESENCES (256)', priv: true },
       { bit: 512, label: 'GUILD_MESSAGES (512)', priv: false },
+      { bit: 1024, label: 'GUILD_MESSAGE_REACTIONS (1024)', priv: false },
       { bit: 4096, label: 'DIRECT_MESSAGES (4096)', priv: false },
+      { bit: 8192, label: 'DIRECT_MESSAGE_REACTIONS (8192)', priv: false },
       { bit: 32768, label: 'MESSAGE_CONTENT (32768)', priv: true },
     ];
 
-    const RECOMMENDED_INTENTS = 37507; // 1 + 2 + 128 + 512 + 4096 + 32768
+    const RECOMMENDED_INTENTS = 46731; // 1 + 2 + 8 + 128 + 512 + 1024 + 4096 + 8192 + 32768
+    const UNPRIVILEGED_INTENTS = 13961; // 1 + 8 + 128 + 512 + 1024 + 4096 + 8192
 
     const ROLE_EDIT_PERMS = [
       { key: 'VIEW_CHANNEL', label: 'View Channels' },
@@ -1508,6 +1566,7 @@
       { key: 'MANAGE_MESSAGES', label: 'Manage Messages' },
       { key: 'MENTION_EVERYONE', label: 'Mention @everyone' },
       { key: 'ADD_REACTIONS', label: 'Add Reactions' },
+      { key: 'USE_EXTERNAL_EMOJIS', label: 'Use External Emojis' },
       { key: 'ATTACH_FILES', label: 'Attach Files' },
       { key: 'EMBED_LINKS', label: 'Embed Links' },
       { key: 'CONNECT', label: 'Voice Connect' },
@@ -1528,10 +1587,86 @@
       deepspace: { primary: '#38bdf8', secondary: '#2563eb' },
     };
 
-    const STANDARD_EMOJIS = [
-      '👍','👎','❤️','🔥','😂','😭','🎉','👀','✅','❌',
-      '⚡','💀','🙏','✨','🚀','💯','😡','🤔','🫡','🤝',
-      '😎','🥳','🛡️','🔨','📌','🎧','🎙️','💬','💎','🌟'
+    const QUICK_REACT_EMOJIS = ['👍', '❤️', '😂', '🔥', '🎉', '👀', '✅', '❌', '💀', '🙏'];
+
+    const STANDARD_EMOJI_CATALOG = [
+      {
+        category: 'Smileys & Emotion',
+        items: [
+          { e: '😀', k: 'grin smile happy' }, { e: '😃', k: 'smiley happy' }, { e: '😄', k: 'smile laugh' },
+          { e: '😁', k: 'grinning teeth' }, { e: '😆', k: 'laugh xd' }, { e: '😅', k: 'sweat smile nervous' },
+          { e: '🤣', k: 'rofl laugh floor' }, { e: '😂', k: 'joy laugh cry tears' }, { e: '🙂', k: 'slight smile' },
+          { e: '🙃', k: 'upside down' }, { e: '😉', k: 'wink' }, { e: '😊', k: 'blush happy' },
+          { e: '😇', k: 'angel halo' }, { e: '🥰', k: 'love hearts adore' }, { e: '😍', k: 'heart eyes love' },
+          { e: '🤩', k: 'star struck wow' }, { e: '😘', k: 'kiss' }, { e: '😋', k: 'yum tongue' },
+          { e: '😜', k: 'wink tongue crazy' }, { e: '🤪', k: 'zany goofy' }, { e: '🤨', k: 'raised eyebrow sus' },
+          { e: '🧐', k: 'monocle inspect' }, { e: '🤓', k: 'nerd glasses' }, { e: '😎', k: 'cool sunglasses' },
+          { e: '🥳', k: 'party celebrate birthday' }, { e: '😏', k: 'smirk' }, { e: '😒', k: 'unamused side eye' },
+          { e: '🙄', k: 'eyeroll annoyed' }, { e: '😬', k: 'grimace awkward' }, { e: '😌', k: 'relieved calm' },
+          { e: '😔', k: 'pensive sad' }, { e: '😴', k: 'sleep zzz tired' }, { e: '🤤', k: 'drool' },
+          { e: '😷', k: 'mask sick' }, { e: '🤒', k: 'sick fever' }, { e: '🤮', k: 'vomit gross' },
+          { e: '🤯', k: 'mind blown explode' }, { e: '😳', k: 'flushed shocked' }, { e: '🥺', k: 'pleading puppy' },
+          { e: '😭', k: 'sob cry sad' }, { e: '😢', k: 'cry tear sad' }, { e: '😱', k: 'scream shock' },
+          { e: '🤔', k: 'think hmm' }, { e: '🫡', k: 'salute respect' }, { e: '🤫', k: 'shh quiet secret' },
+          { e: '🫠', k: 'melting' }, { e: '😤', k: 'huff angry' }, { e: '😡', k: 'angry mad rage' },
+          { e: '🤬', k: 'swear curse mad' }, { e: '💀', k: 'skull dead lol' }, { e: '🤡', k: 'clown' },
+          { e: '👻', k: 'ghost boo' }, { e: '👽', k: 'alien' }, { e: '🤖', k: 'robot bot' },
+        ],
+      },
+      {
+        category: 'Hands & Gestures',
+        items: [
+          { e: '👍', k: 'thumbs up yes like' }, { e: '👎', k: 'thumbs down no dislike' }, { e: '👏', k: 'clap applause' },
+          { e: '🙌', k: 'praise celebrate hands' }, { e: '🫶', k: 'heart hands love' }, { e: '🤝', k: 'handshake deal' },
+          { e: '🙏', k: 'pray please thanks' }, { e: '✌️', k: 'peace victory' }, { e: '🤞', k: 'fingers crossed luck' },
+          { e: '🤟', k: 'love you rock' }, { e: '🤘', k: 'rock metal' }, { e: '👌', k: 'ok nice' },
+          { e: '🤌', k: 'pinched fingers chef' }, { e: '👋', k: 'wave hello hi bye' }, { e: '💪', k: 'muscle strong flex' },
+          { e: '🫵', k: 'point you' }, { e: '☝️', k: 'point up' }, { e: '👀', k: 'eyes look watch' },
+          { e: '🧠', k: 'brain smart' }, { e: '🫂', k: 'hug' },
+        ],
+      },
+      {
+        category: 'Hearts & Symbols',
+        items: [
+          { e: '❤️', k: 'red heart love' }, { e: '🧡', k: 'orange heart' }, { e: '💛', k: 'yellow heart' },
+          { e: '💚', k: 'green heart' }, { e: '💙', k: 'blue heart' }, { e: '💜', k: 'purple heart' },
+          { e: '🖤', k: 'black heart' }, { e: '🤍', k: 'white heart' }, { e: '🩷', k: 'pink heart' },
+          { e: '🩵', k: 'light blue heart' }, { e: '💔', k: 'broken heart' }, { e: '💖', k: 'sparkling heart' },
+          { e: '💯', k: '100 hundred perfect' }, { e: '💢', k: 'anger' }, { e: '💥', k: 'boom explosion' },
+          { e: '💫', k: 'dizzy star' }, { e: '💦', k: 'sweat water' }, { e: '💤', k: 'zzz sleep' },
+          { e: '✅', k: 'check yes done green' }, { e: '❌', k: 'cross x no wrong' }, { e: '⚠️', k: 'warning alert' },
+          { e: '🚫', k: 'ban no forbidden' }, { e: '❓', k: 'question what' }, { e: '❗', k: 'exclamation alert' },
+          { e: '➕', k: 'plus add' }, { e: '➖', k: 'minus' }, { e: '♻️', k: 'recycle' },
+          { e: '🔴', k: 'red circle' }, { e: '🟢', k: 'green circle' }, { e: '🔵', k: 'blue circle' },
+        ],
+      },
+      {
+        category: 'Objects, Mod & Celebration',
+        items: [
+          { e: '🔥', k: 'fire lit hot' }, { e: '✨', k: 'sparkles magic shine' }, { e: '⚡', k: 'lightning bolt zap' },
+          { e: '🌟', k: 'star glow' }, { e: '⭐', k: 'star' }, { e: '🎉', k: 'party popper tada' },
+          { e: '🎊', k: 'confetti celebrate' }, { e: '🎈', k: 'balloon' }, { e: '🎁', k: 'gift present' },
+          { e: '🏆', k: 'trophy win' }, { e: '🥇', k: 'gold medal first' }, { e: '👑', k: 'crown king queen' },
+          { e: '💎', k: 'gem diamond' }, { e: '🚀', k: 'rocket launch space' }, { e: '🛡️', k: 'shield protect mod' },
+          { e: '🔨', k: 'hammer ban mod' }, { e: '📌', k: 'pin' }, { e: '🔔', k: 'bell notify' },
+          { e: '🔇', k: 'mute silent' }, { e: '🎙️', k: 'mic voice' }, { e: '🎧', k: 'headphones music' },
+          { e: '💬', k: 'speech chat message' }, { e: '📝', k: 'note edit memo' }, { e: '🔍', k: 'search find' },
+          { e: '🔒', k: 'lock secure' }, { e: '🔓', k: 'unlock' }, { e: '🎮', k: 'game controller' },
+          { e: '📸', k: 'camera photo' }, { e: '🎵', k: 'music note' }, { e: '☕', k: 'coffee cafe' },
+        ],
+      },
+      {
+        category: 'Nature, Animals & Food',
+        items: [
+          { e: '🐱', k: 'cat kitty' }, { e: '🐶', k: 'dog puppy' }, { e: '🦊', k: 'fox' },
+          { e: '🐸', k: 'frog pepe' }, { e: '🐧', k: 'penguin' }, { e: '🦉', k: 'owl' },
+          { e: '🐝', k: 'bee' }, { e: '🦋', k: 'butterfly' }, { e: '🐉', k: 'dragon' },
+          { e: '🌸', k: 'cherry blossom flower' }, { e: '🌹', k: 'rose flower' }, { e: '🌈', k: 'rainbow' },
+          { e: '☀️', k: 'sun bright' }, { e: '🌙', k: 'moon night' }, { e: '❄️', k: 'snow cold' },
+          { e: '🍕', k: 'pizza' }, { e: '🍔', k: 'burger' }, { e: '🍟', k: 'fries' },
+          { e: '🍰', k: 'cake dessert' }, { e: '🍿', k: 'popcorn drama' },
+        ],
+      },
     ];
 
     const STORAGE_KEYS = {
@@ -1562,8 +1697,19 @@
     }
 
     function loadInitialIntents() {
-      const saved = parseInt(localStorage.getItem(STORAGE_KEYS.intents) || '', 10);
-      if (Number.isNaN(saved) || saved === 41473) return RECOMMENDED_INTENTS;
+      const raw = localStorage.getItem(STORAGE_KEYS.intents);
+      if (!raw) return RECOMMENDED_INTENTS;
+      const saved = parseInt(raw, 10);
+      if (Number.isNaN(saved)) return RECOMMENDED_INTENTS;
+      if (saved === 41473 || saved === 37507) {
+        localStorage.setItem(STORAGE_KEYS.intents, String(RECOMMENDED_INTENTS));
+        return RECOMMENDED_INTENTS;
+      }
+      if (saved === 37763) {
+        const upgraded = 46987;
+        localStorage.setItem(STORAGE_KEYS.intents, String(upgraded));
+        return upgraded;
+      }
       return saved;
     }
 
@@ -1591,6 +1737,7 @@
       userCache: new Map(),
       guildEmojis: [],
       guildStickers: [],
+      allGuildEmojisByGuild: new Map(),
       botMember: null,
       botPermissions: 0n,
       botTopRolePos: 0,
@@ -1614,6 +1761,7 @@
       pendingFiles: [],
       replyingToMessage: null,
       editingMessageId: null,
+      editingDraftText: null,
 
       pickerTab: 'unicode',
       studioTab: 'emoji',
@@ -1621,13 +1769,28 @@
       editingRoleId: null,
       selectedMemberForRoles: null,
 
+      reactionTab: 'standard',
+      reactionTargetMsg: null,
+
       selectedMessage: null,
       pendingModAction: null,
       sessionLogs: [],
 
+      guildLoadSeq: 0,
+      channelLoadSeq: 0,
+
       ws: null,
       heartbeatTimer: null,
+      reconnectTimer: null,
+      reconnectAttempts: 0,
       lastSequence: null,
+      lastHeartbeatAck: true,
+      sessionId: null,
+      resumeGatewayUrl: null,
+      shouldResume: false,
+      manualDisconnect: false,
+      triedDropPresenceFallback: false,
+      intentError4014: false,
       gatewayConnected: false,
     };
 
@@ -1677,7 +1840,7 @@
       mobPresenceDot: document.getElementById('mobPresenceDot'),
       mobSettingsBtn: document.getElementById('mobSettingsBtn'),
 
-      headerChannelIcon: document.getElementById('headerChannelIcon'),
+      headerChannelIconWrap: document.getElementById('headerChannelIconWrap'),
       headerChannelName: document.getElementById('headerChannelName'),
       headerGuildName: document.getElementById('headerGuildName'),
       nsfwHeaderBadge: document.getElementById('nsfwHeaderBadge'),
@@ -1691,6 +1854,7 @@
 
       setupBanner: document.getElementById('setupBanner'),
       setupBannerText: document.getElementById('setupBannerText'),
+      bannerSafeConnectBtn: document.getElementById('bannerSafeConnectBtn'),
       bannerConfigureBtn: document.getElementById('bannerConfigureBtn'),
 
       mainDropZone: document.getElementById('mainDropZone'),
@@ -1730,6 +1894,7 @@
       loadHistoryBtn: document.getElementById('loadHistoryBtn'),
       messageFeed: document.getElementById('messageFeed'),
       jumpLatestBtn: document.getElementById('jumpLatestBtn'),
+      jumpLatestLabel: document.getElementById('jumpLatestLabel'),
 
       replyBar: document.getElementById('replyBar'),
       replyTargetLabel: document.getElementById('replyTargetLabel'),
@@ -1746,6 +1911,14 @@
       pickerSearchInput: document.getElementById('pickerSearchInput'),
       pickerGrid: document.getElementById('pickerGrid'),
       pickerOpenStudioBtn: document.getElementById('pickerOpenStudioBtn'),
+
+      reactionPicker: document.getElementById('reactionPicker'),
+      closeReactionPickerBtn: document.getElementById('closeReactionPickerBtn'),
+      reactionQuickBar: document.getElementById('reactionQuickBar'),
+      reactionSearchInput: document.getElementById('reactionSearchInput'),
+      reactionPickerBody: document.getElementById('reactionPickerBody'),
+      customReactionForm: document.getElementById('customReactionForm'),
+      customReactionInput: document.getElementById('customReactionInput'),
 
       composerForm: document.getElementById('composerForm'),
       attachmentInput: document.getElementById('attachmentInput'),
@@ -1849,6 +2022,7 @@
       tokenInput: document.getElementById('tokenInput'),
       proxyUrlInput: document.getElementById('proxyUrlInput'),
       intentsInput: document.getElementById('intentsInput'),
+      unprivIntentsBtn: document.getElementById('unprivIntentsBtn'),
       presetIntentsBtn: document.getElementById('presetIntentsBtn'),
       intentsCheckGrid: document.getElementById('intentsCheckGrid'),
       primaryColorPicker: document.getElementById('primaryColorPicker'),
@@ -1857,6 +2031,11 @@
 
       toastContainer: document.getElementById('toastContainer'),
     };
+
+    function setHeaderIcon(iconName) {
+      dom.headerChannelIconWrap.innerHTML = `<i data-lucide="${escapeHtml(iconName)}" class="w-4 h-4"></i>`;
+      lucide.createIcons({ root: dom.headerChannelIconWrap });
+    }
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -1913,6 +2092,17 @@
       return animated
         ? `https://cdn.discordapp.com/emojis/${id}.gif?size=64`
         : `https://cdn.discordapp.com/emojis/${id}.webp?size=64`;
+    }
+
+    function findCachedEmojiById(emojiId) {
+      if (!emojiId) return null;
+      const inActive = state.guildEmojis.find((e) => e.id === emojiId);
+      if (inActive) return inActive;
+      for (const entry of state.allGuildEmojisByGuild.values()) {
+        const found = (entry.emojis || []).find((e) => e.id === emojiId);
+        if (found) return found;
+      }
+      return null;
     }
 
     function getStickerUrls(sticker) {
@@ -2025,7 +2215,7 @@
       });
     }
 
-    function showToast(message, variant = 'info') {
+    function showToast(message, variant = 'info', durationMs = 3800) {
       const palette = {
         info: 'bg-slate-900/95 border-sky-400/35 text-sky-100',
         success: 'bg-emerald-950/95 border-emerald-400/40 text-emerald-100',
@@ -2042,7 +2232,7 @@
         toast.style.transform = 'translateY(6px)';
         toast.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
         setTimeout(() => toast.remove(), 220);
-      }, 3400);
+      }, durationMs);
     }
 
     function recordSessionLog(type, summary) {
@@ -2065,7 +2255,7 @@
       return `https://discord.com/api/v10${cleanPath}`;
     }
 
-    async function apiFetch(path, options = {}) {
+    async function apiFetch(path, options = {}, retryCount = 0) {
       if (!state.token) throw new Error('Bot token is not configured.');
 
       const url = buildApiUrl(path);
@@ -2079,7 +2269,7 @@
 
       const response = await fetch(url, { ...options, headers });
 
-      if (response.status === 429) {
+      if (response.status === 429 && retryCount < 4) {
         let retrySec = 1;
         try {
           const retryJson = await response.json();
@@ -2090,14 +2280,16 @@
           retrySec = Math.max(retrySec, Number(headerRetry));
         }
         await new Promise((r) => setTimeout(r, Math.min(retrySec * 1000, 10000)));
-        return apiFetch(path, options);
+        return apiFetch(path, options, retryCount + 1);
       }
 
       if (!response.ok) {
         let detail = `${response.status} ${response.statusText}`;
         try {
           const errBody = await response.json();
-          if (errBody && errBody.message) detail = `${errBody.message} (${response.status})`;
+          if (errBody && errBody.message) {
+            detail = errBody.code ? `${errBody.message} (${response.status} / ${errBody.code})` : `${errBody.message} (${response.status})`;
+          }
         } catch (_) {}
         throw new Error(detail);
       }
@@ -2109,6 +2301,8 @@
     function refreshSetupBanner() {
       const hasToken = Boolean(state.token.trim());
       const hasProxy = Boolean(state.proxyUrl.trim());
+      dom.bannerSafeConnectBtn.classList.add('hidden');
+
       if (!hasToken && !hasProxy) {
         dom.setupBannerText.textContent = 'Add your Bot Token and Cloudflare Worker Proxy URL (ending in /v10) in Settings.';
         dom.setupBanner.classList.remove('hidden');
@@ -2117,6 +2311,10 @@
         dom.setupBanner.classList.remove('hidden');
       } else if (!hasToken) {
         dom.setupBannerText.textContent = 'Bot Token is not set — tap the Settings gear at the lower right.';
+        dom.setupBanner.classList.remove('hidden');
+      } else if (state.intentError4014) {
+        dom.setupBannerText.textContent = 'Gateway rejected privileged intents (4014). Enable & Save Privileged Intents in Discord Developer Portal, or connect in Safe Mode.';
+        dom.bannerSafeConnectBtn.classList.remove('hidden');
         dom.setupBanner.classList.remove('hidden');
       } else {
         dom.setupBanner.classList.add('hidden');
@@ -2260,33 +2458,90 @@
       renderPresenceUi();
     }
 
-    function disconnectGateway() {
+    function clearGatewayTimers() {
       if (state.heartbeatTimer) {
         clearInterval(state.heartbeatTimer);
         state.heartbeatTimer = null;
       }
+      if (state.reconnectTimer) {
+        clearTimeout(state.reconnectTimer);
+        state.reconnectTimer = null;
+      }
+    }
+
+    function disconnectGateway(resetSession = true) {
+      state.manualDisconnect = true;
+      clearGatewayTimers();
       if (state.ws) {
         try {
           state.ws.onclose = null;
+          state.ws.onerror = null;
           state.ws.close(1000, 'User disconnected');
         } catch (_) {}
         state.ws = null;
       }
       state.gatewayConnected = false;
-      state.lastSequence = null;
+      if (resetSession) {
+        state.lastSequence = null;
+        state.sessionId = null;
+        state.resumeGatewayUrl = null;
+        state.shouldResume = false;
+        state.reconnectAttempts = 0;
+      }
       resetActiveVoiceState();
       setGatewayUi('disconnected');
     }
 
-    function connectStealthGateway() {
+    function scheduleGatewayReconnect(delayMsOverride = null) {
+      if (state.manualDisconnect || !state.token.trim()) return;
+      if (state.reconnectTimer) clearTimeout(state.reconnectTimer);
+      const delay = delayMsOverride !== null
+        ? delayMsOverride
+        : Math.min(1500 * Math.pow(2, Math.min(state.reconnectAttempts, 4)), 24000);
+      state.reconnectAttempts += 1;
+      setGatewayUi('connecting');
+      state.reconnectTimer = setTimeout(() => {
+        state.reconnectTimer = null;
+        connectStealthGateway(state.shouldResume);
+      }, delay);
+    }
+
+    function describePrivilegedIntents(bitfield) {
+      const names = [];
+      if ((bitfield & 2) === 2) names.push('Server Members (2)');
+      if ((bitfield & 256) === 256) names.push('Presence (256)');
+      if ((bitfield & 32768) === 32768) names.push('Message Content (32768)');
+      return names;
+    }
+
+    function connectStealthGateway(useResume = false) {
       if (!state.token.trim()) {
         showToast('Enter a Bot Token in Settings before connecting Gateway.', 'warn');
         return;
       }
-      disconnectGateway();
+
+      clearGatewayTimers();
+      if (state.ws) {
+        try {
+          state.ws.onclose = null;
+          state.ws.onerror = null;
+          state.ws.close(1000, 'Reinitializing');
+        } catch (_) {}
+        state.ws = null;
+      }
+
+      state.manualDisconnect = false;
+      state.gatewayConnected = false;
       setGatewayUi('connecting');
 
-      const ws = new WebSocket('wss://gateway.discord.gg/?v=10&encoding=json');
+      const canResume = Boolean(useResume && state.sessionId && state.resumeGatewayUrl && state.lastSequence !== null);
+      let wsUrl = 'wss://gateway.discord.gg/?v=10&encoding=json';
+      if (canResume) {
+        const base = state.resumeGatewayUrl.replace(/\/+$/, '');
+        wsUrl = base.includes('?') ? base : `${base}/?v=10&encoding=json`;
+      }
+
+      const ws = new WebSocket(wsUrl);
       state.ws = ws;
 
       ws.onmessage = (event) => {
@@ -2301,14 +2556,29 @@
         if (typeof s === 'number') state.lastSequence = s;
 
         if (op === 10 && d && d.heartbeat_interval) {
+          state.lastHeartbeatAck = true;
+          if (state.heartbeatTimer) clearInterval(state.heartbeatTimer);
           state.heartbeatTimer = setInterval(() => {
-            if (ws.readyState === WebSocket.OPEN) {
-              ws.send(JSON.stringify({ op: 1, d: state.lastSequence }));
+            if (ws.readyState !== WebSocket.OPEN) return;
+            if (!state.lastHeartbeatAck) {
+              ws.close(4000, 'Heartbeat ACK timeout');
+              return;
             }
+            state.lastHeartbeatAck = false;
+            ws.send(JSON.stringify({ op: 1, d: state.lastSequence }));
           }, d.heartbeat_interval);
 
-          ws.send(
-            JSON.stringify({
+          if (canResume) {
+            ws.send(JSON.stringify({
+              op: 6,
+              d: {
+                token: state.token.trim(),
+                session_id: state.sessionId,
+                seq: state.lastSequence,
+              },
+            }));
+          } else {
+            ws.send(JSON.stringify({
               op: 2,
               d: {
                 token: state.token.trim(),
@@ -2320,31 +2590,94 @@
                 },
                 presence: buildPresencePayloadObject(),
               },
-            })
-          );
+            }));
+          }
         } else if (op === 1) {
           if (ws.readyState === WebSocket.OPEN) {
             ws.send(JSON.stringify({ op: 1, d: state.lastSequence }));
           }
+        } else if (op === 11) {
+          state.lastHeartbeatAck = true;
         } else if (op === 7) {
+          state.shouldResume = Boolean(state.sessionId && state.resumeGatewayUrl);
           showToast('Discord requested Gateway reconnect...', 'info');
-          connectStealthGateway();
+          try { ws.close(4000, 'Opcode 7 reconnect'); } catch (_) {}
+        } else if (op === 9) {
+          if (d === true && state.sessionId && state.resumeGatewayUrl) {
+            state.shouldResume = true;
+            try { ws.close(4000, 'Resumable invalid session'); } catch (_) {}
+          } else {
+            state.sessionId = null;
+            state.resumeGatewayUrl = null;
+            state.shouldResume = false;
+            try { ws.close(4000, 'Non-resumable invalid session'); } catch (_) {}
+          }
         } else if (op === 0) {
           handleGatewayDispatch(t, d);
-        } else if (op === 9) {
-          showToast('Gateway session invalidated. Check intents or token.', 'warn');
-          disconnectGateway();
         }
       };
 
-      ws.onerror = () => showToast('Gateway WebSocket error occurred.', 'error');
-      ws.onclose = (ev) => {
-        if (state.ws === ws) {
-          if (ev && ev.code === 4014) {
-            showToast('Disallowed intent (4014): Enable Server Members & Message Content intents in Discord Developer Portal.', 'error');
-          }
-          disconnectGateway();
+      ws.onerror = () => {
+        if (state.ws === ws && !state.manualDisconnect) {
+          showToast('Gateway WebSocket connection interrupted.', 'warn');
         }
+      };
+
+      ws.onclose = (ev) => {
+        if (state.ws !== ws) return;
+        clearGatewayTimers();
+        state.ws = null;
+        state.gatewayConnected = false;
+
+        if (state.manualDisconnect) {
+          setGatewayUi('disconnected');
+          return;
+        }
+
+        const code = ev ? ev.code : 0;
+
+        if (code === 4004) {
+          setGatewayUi('disconnected');
+          showToast('Gateway authentication failed (4004): Check your Bot Token in Settings.', 'error', 6000);
+          return;
+        }
+        if (code === 4010 || code === 4011 || code === 4012 || code === 4013) {
+          setGatewayUi('disconnected');
+          showToast(`Gateway closed with code ${code}: Invalid shard, version, or intents bitfield.`, 'error', 6000);
+          return;
+        }
+        if (code === 4014) {
+          if ((state.intents & 256) === 256 && !state.triedDropPresenceFallback) {
+            state.triedDropPresenceFallback = true;
+            state.intents = state.intents & ~256;
+            dom.statIntentsVal.textContent = String(state.intents);
+            showToast('Presence intent (256) triggered 4014 — retrying without unused Presence bit...', 'warn', 4500);
+            state.shouldResume = false;
+            scheduleGatewayReconnect(600);
+            return;
+          }
+
+          state.intentError4014 = true;
+          refreshSetupBanner();
+          setGatewayUi('disconnected');
+          const privList = describePrivilegedIntents(state.intents);
+          showToast(
+            `Disallowed intent (4014): Check & Save [${privList.join(', ') || 'Privileged Intents'}] in Discord Developer Portal (or click "Connect Safe Mode" in the top banner).`,
+            'error',
+            7000
+          );
+          return;
+        }
+
+        if (code === 4003 || code === 4007 || code === 4009) {
+          state.sessionId = null;
+          state.shouldResume = false;
+        } else {
+          state.shouldResume = Boolean(state.sessionId && state.resumeGatewayUrl && state.lastSequence !== null);
+        }
+
+        setGatewayUi('connecting');
+        scheduleGatewayReconnect();
       };
     }
 
@@ -2353,10 +2686,32 @@
 
       if (t === 'READY') {
         state.gatewayConnected = true;
+        state.reconnectAttempts = 0;
+        state.triedDropPresenceFallback = false;
+        state.intentError4014 = false;
+        state.sessionId = d.session_id || state.sessionId;
+        state.resumeGatewayUrl = d.resume_gateway_url || state.resumeGatewayUrl;
         if (d.user) cacheUser(d.user);
+        refreshSetupBanner();
         setGatewayUi('connected');
-        showToast(`Gateway connected (status: ${state.presenceStatus})`, 'success');
+        localStorage.setItem(STORAGE_KEYS.intents, String(state.intents));
+        dom.statIntentsVal.textContent = String(state.intents);
+        showToast(`Gateway connected live (status: ${state.presenceStatus})`, 'success');
+      } else if (t === 'RESUMED') {
+        state.gatewayConnected = true;
+        state.reconnectAttempts = 0;
+        state.intentError4014 = false;
+        refreshSetupBanner();
+        setGatewayUi('connected');
+        showToast('Gateway session resumed live.', 'success');
       } else if (t === 'GUILD_CREATE') {
+        if (Array.isArray(d.emojis)) {
+          state.allGuildEmojisByGuild.set(d.id, { guildName: d.name || `Server ${d.id}`, emojis: d.emojis });
+          if (state.activeGuild?.id === d.id) state.guildEmojis = d.emojis;
+        }
+        if (Array.isArray(d.stickers) && state.activeGuild?.id === d.id) {
+          state.guildStickers = d.stickers;
+        }
         if (Array.isArray(d.voice_states)) {
           const map = new Map();
           d.voice_states.forEach((vs) => {
@@ -2365,6 +2720,51 @@
           state.voiceStatesByGuild.set(d.id, map);
           if (state.activeGuild?.id === d.id) renderChannels();
         }
+      } else if (t === 'GUILD_EMOJIS_UPDATE') {
+        if (d.guild_id && Array.isArray(d.emojis)) {
+          const gObj = state.guilds.find((g) => g.id === d.guild_id);
+          const prev = state.allGuildEmojisByGuild.get(d.guild_id);
+          state.allGuildEmojisByGuild.set(d.guild_id, {
+            guildName: gObj?.name || prev?.guildName || `Server ${d.guild_id}`,
+            emojis: d.emojis,
+          });
+          if (state.activeGuild?.id === d.guild_id) {
+            state.guildEmojis = d.emojis;
+            if (!dom.expressionPicker.classList.contains('hidden')) renderExpressionPicker();
+            if (!dom.reactionPicker.classList.contains('hidden')) renderReactionPickerBody();
+          }
+        }
+      } else if (t === 'GUILD_STICKERS_UPDATE') {
+        if (state.activeGuild?.id === d.guild_id && Array.isArray(d.stickers)) {
+          state.guildStickers = d.stickers;
+          if (!dom.expressionPicker.classList.contains('hidden')) renderExpressionPicker();
+        }
+      } else if (t === 'CHANNEL_CREATE' || t === 'CHANNEL_UPDATE' || t === 'CHANNEL_DELETE') {
+        if (state.activeGuild?.id === d.guild_id) {
+          if (t === 'CHANNEL_DELETE') {
+            state.allGuildChannels = state.allGuildChannels.filter((c) => c.id !== d.id);
+          } else {
+            const idx = state.allGuildChannels.findIndex((c) => c.id === d.id);
+            if (idx >= 0) state.allGuildChannels[idx] = d;
+            else state.allGuildChannels.push(d);
+            if (state.activeChannel?.id === d.id) {
+              state.activeChannel = d;
+              if (d.rate_limit_per_user > 0) {
+                dom.slowmodeHeaderText.textContent = `${d.rate_limit_per_user}s`;
+                dom.slowmodeHeaderBadge.classList.remove('hidden');
+              } else {
+                dom.slowmodeHeaderBadge.classList.add('hidden');
+              }
+            }
+          }
+          const visibleFilter = (ch) => {
+            const p = computeChannelPermissions(state.activeGuild, ch, state.botMember);
+            return (p & PERMS.ADMINISTRATOR) === PERMS.ADMINISTRATOR || (p & PERMS.VIEW_CHANNEL) === PERMS.VIEW_CHANNEL;
+          };
+          state.channels = state.allGuildChannels.filter((ch) => ch.type === 0 || ch.type === 5).filter(visibleFilter).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+          state.voiceChannels = state.allGuildChannels.filter((ch) => ch.type === 2 || ch.type === 13).filter(visibleFilter).sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
+          renderChannels();
+        }
       } else if (t === 'MESSAGE_CREATE') {
         if (d.author) cacheUser(d.author, d.member);
         handleRealtimeMessageCreate(d);
@@ -2372,6 +2772,16 @@
         handleRealtimeMessageUpdate(d);
       } else if (t === 'MESSAGE_DELETE') {
         handleRealtimeMessageDelete(d);
+      } else if (t === 'MESSAGE_DELETE_BULK') {
+        handleRealtimeMessageBulkDelete(d);
+      } else if (t === 'MESSAGE_REACTION_ADD') {
+        handleRealtimeReactionAdd(d);
+      } else if (t === 'MESSAGE_REACTION_REMOVE') {
+        handleRealtimeReactionRemove(d);
+      } else if (t === 'MESSAGE_REACTION_REMOVE_ALL') {
+        handleRealtimeReactionRemoveAll(d);
+      } else if (t === 'MESSAGE_REACTION_REMOVE_EMOJI') {
+        handleRealtimeReactionRemoveEmoji(d);
       } else if (t === 'GUILD_MEMBERS_CHUNK') {
         if (Array.isArray(d.members) && state.activeGuild?.id === d.guild_id) {
           d.members.forEach((m) => cacheUser(m.user, m));
@@ -2405,6 +2815,10 @@
             const wasAtBottom = isScrolledNearBottom();
             state.messages.push(msg);
             renderMessages(wasAtBottom);
+            if (!wasAtBottom) {
+              dom.jumpLatestLabel.textContent = 'New messages ↓';
+              dom.jumpLatestBtn.classList.remove('hidden');
+            }
           }
         } else if (msg.author && (!state.botUser || msg.author.id !== state.botUser.id)) {
           state.unreadDmCount += 1;
@@ -2419,6 +2833,10 @@
         const wasAtBottom = isScrolledNearBottom();
         state.messages.push(msg);
         renderMessages(wasAtBottom);
+        if (!wasAtBottom) {
+          dom.jumpLatestLabel.textContent = 'New messages ↓';
+          dom.jumpLatestBtn.classList.remove('hidden');
+        }
       }
     }
 
@@ -2437,6 +2855,91 @@
       const beforeLen = state.messages.length;
       state.messages = state.messages.filter((m) => m.id !== d.id);
       if (state.messages.length !== beforeLen) renderMessages(false);
+    }
+
+    function handleRealtimeMessageBulkDelete(d) {
+      const activeId = state.viewMode === 'dm' ? state.activeDm?.id : state.activeChannel?.id;
+      if (!activeId || d.channel_id !== activeId || !Array.isArray(d.ids)) return;
+      const idSet = new Set(d.ids);
+      const beforeLen = state.messages.length;
+      state.messages = state.messages.filter((m) => !idSet.has(m.id));
+      if (state.messages.length !== beforeLen) renderMessages(false);
+    }
+
+    function reactionMatches(rEmoji, targetEmoji) {
+      if (!rEmoji || !targetEmoji) return false;
+      if (targetEmoji.id) return rEmoji.id === targetEmoji.id;
+      return !rEmoji.id && rEmoji.name === targetEmoji.name;
+    }
+
+    function handleRealtimeReactionAdd(d) {
+      const activeId = state.viewMode === 'dm' ? state.activeDm?.id : state.activeChannel?.id;
+      if (!activeId || d.channel_id !== activeId || !d.emoji) return;
+      if (d.member?.user) cacheUser(d.member.user, d.member);
+      const msg = state.messages.find((m) => m.id === d.message_id);
+      if (!msg) return;
+
+      msg.reactions = Array.isArray(msg.reactions) ? msg.reactions : [];
+      const isBot = Boolean(state.botUser && d.user_id === state.botUser.id);
+      const cachedCustom = d.emoji.id ? findCachedEmojiById(d.emoji.id) : null;
+      const normalizedEmoji = {
+        id: d.emoji.id || null,
+        name: d.emoji.name || cachedCustom?.name || 'emoji',
+        animated: Boolean(d.emoji.animated || cachedCustom?.animated),
+      };
+
+      const existing = msg.reactions.find((r) => reactionMatches(r.emoji, normalizedEmoji));
+      if (existing) {
+        if (isBot) {
+          if (!existing.me) existing.count += 1;
+          existing.me = true;
+        } else {
+          existing.count += 1;
+        }
+        if (cachedCustom?.animated) existing.emoji.animated = true;
+      } else {
+        msg.reactions.push({ count: 1, me: isBot, emoji: normalizedEmoji });
+      }
+      renderMessages(false);
+    }
+
+    function handleRealtimeReactionRemove(d) {
+      const activeId = state.viewMode === 'dm' ? state.activeDm?.id : state.activeChannel?.id;
+      if (!activeId || d.channel_id !== activeId || !d.emoji) return;
+      const msg = state.messages.find((m) => m.id === d.message_id);
+      if (!msg || !Array.isArray(msg.reactions)) return;
+
+      const isBot = Boolean(state.botUser && d.user_id === state.botUser.id);
+      const idx = msg.reactions.findIndex((r) => reactionMatches(r.emoji, d.emoji));
+      if (idx === -1) return;
+
+      const r = msg.reactions[idx];
+      if (isBot) {
+        if (r.me) r.count = Math.max(0, r.count - 1);
+        r.me = false;
+      } else {
+        r.count = Math.max(0, r.count - 1);
+      }
+      if (r.count <= 0) msg.reactions.splice(idx, 1);
+      renderMessages(false);
+    }
+
+    function handleRealtimeReactionRemoveAll(d) {
+      const activeId = state.viewMode === 'dm' ? state.activeDm?.id : state.activeChannel?.id;
+      if (!activeId || d.channel_id !== activeId) return;
+      const msg = state.messages.find((m) => m.id === d.message_id);
+      if (!msg) return;
+      msg.reactions = [];
+      renderMessages(false);
+    }
+
+    function handleRealtimeReactionRemoveEmoji(d) {
+      const activeId = state.viewMode === 'dm' ? state.activeDm?.id : state.activeChannel?.id;
+      if (!activeId || d.channel_id !== activeId || !d.emoji) return;
+      const msg = state.messages.find((m) => m.id === d.message_id);
+      if (!msg || !Array.isArray(msg.reactions)) return;
+      msg.reactions = msg.reactions.filter((r) => !reactionMatches(r.emoji, d.emoji));
+      renderMessages(false);
     }
 
     /* ==================== VOICE CHANNELS ==================== */
@@ -2644,6 +3147,9 @@
       state.activeGuild = null;
       state.activeChannel = null;
       state.activeDm = null;
+      state.editingMessageId = null;
+      state.editingDraftText = null;
+      hideReactionPicker();
       closeSearchPanel();
       setActiveRailButton();
       renderGuilds();
@@ -2653,7 +3159,7 @@
       dom.homeView.classList.remove('hidden');
       dom.chatView.classList.add('hidden');
 
-      dom.headerChannelIcon.setAttribute('data-lucide', 'ghost');
+      setHeaderIcon('ghost');
       dom.headerChannelName.textContent = 'Home Overview';
       dom.headerGuildName.textContent = state.botUser
         ? `Logged in as ${state.botUser.global_name || state.botUser.username}`
@@ -2671,7 +3177,7 @@
       `;
 
       renderHomeTelemetry();
-      lucide.createIcons();
+      lucide.createIcons({ root: dom.homeView });
     }
 
     function renderHomeTelemetry() {
@@ -2743,7 +3249,7 @@
           dom.sessionLogList.appendChild(item);
         });
       }
-      lucide.createIcons();
+      lucide.createIcons({ root: dom.homeView });
     }
 
     /* ==================== DIRECT MESSAGES ==================== */
@@ -2828,6 +3334,9 @@
       state.activeGuild = null;
       state.activeChannel = null;
       state.unreadDmCount = 0;
+      state.editingMessageId = null;
+      state.editingDraftText = null;
+      hideReactionPicker();
       updateDmBadge();
       closeSearchPanel();
       toggleGuildHeaderButtons(false);
@@ -2841,7 +3350,7 @@
       else {
         dom.homeView.classList.add('hidden');
         dom.chatView.classList.remove('hidden');
-        dom.headerChannelIcon.setAttribute('data-lucide', 'message-circle');
+        setHeaderIcon('message-circle');
         dom.headerChannelName.textContent = 'Direct Messages';
         dom.headerGuildName.textContent = 'Open a DM by User ID in the sidebar';
         dom.nsfwHeaderBadge.classList.add('hidden');
@@ -2849,7 +3358,6 @@
         dom.loadHistoryWrap.classList.add('hidden');
         dom.messageFeed.innerHTML = '<div class="h-full flex flex-col items-center justify-center text-center px-6 py-10"><p class="text-xs text-slate-400">Open a DM thread from the sidebar or message actions.</p></div>';
         updateComposerPermissionState(false, 'Open a DM thread first...');
-        lucide.createIcons();
       }
     }
 
@@ -2899,6 +3407,9 @@
       state.activeChannel = null;
       state.activeDm = dmRecord;
       state.unreadDmCount = 0;
+      state.editingMessageId = null;
+      state.editingDraftText = null;
+      hideReactionPicker();
       updateDmBadge();
       clearReplyContext();
       closeSearchPanel();
@@ -2911,14 +3422,13 @@
       dom.homeView.classList.add('hidden');
       dom.chatView.classList.remove('hidden');
 
-      dom.headerChannelIcon.setAttribute('data-lucide', 'at-sign');
+      setHeaderIcon('at-sign');
       dom.headerChannelName.textContent = getDisplayName(dmRecord.recipient);
       dom.headerGuildName.textContent = `Direct Message • User ID ${dmRecord.recipient.id}`;
       dom.nsfwHeaderBadge.classList.add('hidden');
       dom.slowmodeHeaderBadge.classList.add('hidden');
       updateComposerPermissionState(true, `Message @${getDisplayName(dmRecord.recipient)}...`);
 
-      lucide.createIcons();
       closeMobileDrawer();
       await loadMessages(dmRecord.id);
     }
@@ -3107,14 +3617,18 @@
     }
 
     async function selectGuild(guild) {
+      const mySeq = ++state.guildLoadSeq;
       state.viewMode = 'guild';
       state.activeGuild = guild;
       state.activeDm = null;
       state.activeChannel = null;
       state.messages = [];
+      state.editingMessageId = null;
+      state.editingDraftText = null;
       state.guildMembers.clear();
       state.guildEmojis = [];
       state.guildStickers = [];
+      hideReactionPicker();
       clearReplyContext();
       closeSearchPanel();
       toggleGuildHeaderButtons(true);
@@ -3125,6 +3639,7 @@
       dom.homeView.classList.add('hidden');
       dom.chatView.classList.remove('hidden');
 
+      setHeaderIcon('hash');
       dom.sidebarGuildTitle.textContent = guild.name;
       dom.headerGuildName.textContent = guild.name;
       dom.headerChannelName.textContent = 'loading-channels...';
@@ -3140,9 +3655,14 @@
           apiFetch(`/guilds/${guild.id}/members?limit=100`).catch(() => []),
         ]);
 
+        if (mySeq !== state.guildLoadSeq || state.viewMode !== 'guild' || state.activeGuild?.id !== guild.id) {
+          return;
+        }
+
         state.activeGuildFull = fullGuild;
         state.guildEmojis = Array.isArray(emojis) ? emojis : [];
         state.guildStickers = Array.isArray(stickers) ? stickers : [];
+        state.allGuildEmojisByGuild.set(guild.id, { guildName: guild.name, emojis: state.guildEmojis });
 
         if (Array.isArray(members)) {
           members.forEach((m) => cacheUser(m.user, m));
@@ -3160,6 +3680,8 @@
           botMember = state.guildMembers.get(state.botUser.id)
             || await apiFetch(`/guilds/${guild.id}/members/${state.botUser.id}`).catch(() => null);
         }
+        if (mySeq !== state.guildLoadSeq || state.activeGuild?.id !== guild.id) return;
+
         state.botMember = botMember;
         computeGuildPermissionsAndHierarchy(guild, roles, botMember);
 
@@ -3191,6 +3713,7 @@
           updateComposerPermissionState(false, 'No viewable channels');
         }
       } catch (err) {
+        if (mySeq !== state.guildLoadSeq) return;
         dom.channelList.innerHTML = `<p class="text-xs text-rose-300 text-center py-6 px-3">${escapeHtml(err.message)}</p>`;
         showToast(`Guild load failed: ${err.message}`, 'error');
       }
@@ -3288,19 +3811,22 @@
         if (!collapsed) children.forEach(appendChannelItem);
       });
 
-      lucide.createIcons();
+      lucide.createIcons({ root: dom.channelList });
     }
 
     async function selectChannel(channel) {
       state.activeChannel = channel;
       state.activeChannelPerms = computeChannelPermissions(state.activeGuild, channel, state.botMember);
+      state.editingMessageId = null;
+      state.editingDraftText = null;
+      hideReactionPicker();
       clearReplyContext();
       renderChannels();
 
       dom.headerChannelName.textContent = channel.name;
       const guildLabel = state.activeGuild ? state.activeGuild.name : '';
       dom.headerGuildName.textContent = channel.topic ? `${guildLabel} — ${channel.topic}` : guildLabel;
-      dom.headerChannelIcon.setAttribute('data-lucide', channel.type === 5 ? 'megaphone' : 'hash');
+      setHeaderIcon(channel.type === 5 ? 'megaphone' : 'hash');
 
       dom.nsfwHeaderBadge.classList.toggle('hidden', !channel.nsfw);
       if (channel.rate_limit_per_user && channel.rate_limit_per_user > 0) {
@@ -3316,7 +3842,6 @@
         canSend ? `Message #${channel.name}, @mention, or drop files...` : `Missing Send Messages in #${channel.name}`
       );
 
-      lucide.createIcons();
       closeMobileDrawer();
       await loadMessages(channel.id);
     }
@@ -3420,12 +3945,19 @@
 
     async function loadMessages(channelId) {
       if (!channelId) return;
+      const mySeq = ++state.channelLoadSeq;
       state.messages = [];
       state.hasMoreHistory = true;
       dom.loadHistoryWrap.classList.add('hidden');
+      dom.jumpLatestBtn.classList.add('hidden');
+      dom.jumpLatestLabel.textContent = 'Jump to Latest';
       dom.messageFeed.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-400">Fetching chat history...</div>';
       try {
         const data = await apiFetch(`/channels/${channelId}/messages?limit=50`);
+        if (mySeq !== state.channelLoadSeq) return;
+        const activeId = state.viewMode === 'dm' ? state.activeDm?.id : state.activeChannel?.id;
+        if (activeId !== channelId) return;
+
         const list = Array.isArray(data) ? data.slice().reverse() : [];
         list.forEach((m) => { if (m.author) cacheUser(m.author, m.member); });
         state.messages = list;
@@ -3433,6 +3965,7 @@
         dom.loadHistoryWrap.classList.toggle('hidden', !state.hasMoreHistory);
         renderMessages(true);
       } catch (err) {
+        if (mySeq !== state.channelLoadSeq) return;
         dom.messageFeed.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-rose-300 px-4 text-center">Failed to load messages: ${escapeHtml(err.message)}</div>`;
       }
     }
@@ -3449,6 +3982,9 @@
 
       try {
         const data = await apiFetch(`/channels/${channelId}/messages?limit=50&before=${oldestId}`);
+        const currentId = state.viewMode === 'dm' ? state.activeDm?.id : state.activeChannel?.id;
+        if (currentId !== channelId) return;
+
         const older = Array.isArray(data) ? data.slice().reverse() : [];
         older.forEach((m) => { if (m.author) cacheUser(m.author, m.member); });
         if (older.length < 50) {
@@ -3676,33 +4212,259 @@
       return box;
     }
 
-    async function toggleReactionOnMessage(msg, emojiObj, remove) {
+    async function toggleReactionOnMessage(msg, emojiObj, forceRemove = null) {
       const targetId = state.viewMode === 'dm' ? state.activeDm?.id : state.activeChannel?.id;
-      if (!targetId) return;
+      if (!targetId || !msg) return;
+
+      msg.reactions = Array.isArray(msg.reactions) ? msg.reactions : [];
+      const existingIdx = msg.reactions.findIndex((r) => reactionMatches(r.emoji, emojiObj));
+      const alreadyReacted = existingIdx >= 0 && Boolean(msg.reactions[existingIdx].me);
+      const remove = forceRemove !== null ? Boolean(forceRemove) : alreadyReacted;
+
       const emojiParam = emojiObj.id
-        ? `${emojiObj.name}:${emojiObj.id}`
+        ? encodeURIComponent(`${emojiObj.name || 'emoji'}:${emojiObj.id}`)
         : encodeURIComponent(emojiObj.name);
+
       try {
         await apiFetch(`/channels/${targetId}/messages/${msg.id}/reactions/${emojiParam}/@me`, {
           method: remove ? 'DELETE' : 'PUT',
         });
-        msg.reactions = Array.isArray(msg.reactions) ? msg.reactions : [];
-        const idx = msg.reactions.findIndex((r) => (emojiObj.id ? r.emoji?.id === emojiObj.id : r.emoji?.name === emojiObj.name));
-        if (remove && idx >= 0) {
-          msg.reactions[idx].count = Math.max(0, msg.reactions[idx].count - 1);
-          msg.reactions[idx].me = false;
-          if (msg.reactions[idx].count === 0) msg.reactions.splice(idx, 1);
+
+        // Re-check index after await in case Gateway already updated msg.reactions
+        const postIdx = msg.reactions.findIndex((r) => reactionMatches(r.emoji, emojiObj));
+        if (remove && postIdx >= 0) {
+          if (msg.reactions[postIdx].me) {
+            msg.reactions[postIdx].count = Math.max(0, msg.reactions[postIdx].count - 1);
+          }
+          msg.reactions[postIdx].me = false;
+          if (msg.reactions[postIdx].count === 0) msg.reactions.splice(postIdx, 1);
         } else if (!remove) {
-          if (idx >= 0) {
-            if (!msg.reactions[idx].me) msg.reactions[idx].count += 1;
-            msg.reactions[idx].me = true;
+          if (postIdx >= 0) {
+            if (!msg.reactions[postIdx].me) msg.reactions[postIdx].count += 1;
+            msg.reactions[postIdx].me = true;
           } else {
-            msg.reactions.push({ count: 1, me: true, emoji: emojiObj });
+            msg.reactions.push({
+              count: 1,
+              me: true,
+              emoji: {
+                id: emojiObj.id || null,
+                name: emojiObj.name,
+                animated: Boolean(emojiObj.animated),
+              },
+            });
           }
         }
         renderMessages(false);
       } catch (err) {
         showToast(`Reaction failed: ${err.message}`, 'error');
+      }
+    }
+
+    /* ==================== FULL REACTION PICKER (UNICODE + SERVER EMOJIS) ==================== */
+    function positionFloatingMenu(menuEl, anchorEl) {
+      menuEl.classList.remove('hidden');
+      const menuRect = menuEl.getBoundingClientRect();
+      const menuW = menuRect.width || 360;
+      const menuH = menuRect.height || 340;
+
+      let left = (window.innerWidth - menuW) / 2;
+      let top = (window.innerHeight - menuH) / 2;
+
+      if (anchorEl && document.body.contains(anchorEl) && typeof anchorEl.getBoundingClientRect === 'function') {
+        const rect = anchorEl.getBoundingClientRect();
+        left = rect.right - menuW;
+        if (left < 10) left = 10;
+        if (left + menuW > window.innerWidth - 10) left = window.innerWidth - menuW - 10;
+        top = rect.bottom + 6;
+        if (top + menuH > window.innerHeight - 10) top = Math.max(10, rect.top - menuH - 6);
+      }
+
+      menuEl.style.left = `${Math.max(10, left)}px`;
+      menuEl.style.top = `${Math.max(10, top)}px`;
+    }
+
+    function openReactionPicker(anchorEl, msg) {
+      if (!msg) return;
+      state.reactionTargetMsg = msg;
+      dom.reactionSearchInput.value = '';
+      dom.customReactionInput.value = '';
+      if (state.viewMode === 'dm' && state.reactionTab === 'guild') {
+        state.reactionTab = 'all';
+      }
+      renderReactionQuickBar();
+      renderReactionPickerBody();
+      positionFloatingMenu(dom.reactionPicker, anchorEl);
+      setTimeout(() => dom.reactionSearchInput.focus(), 20);
+    }
+
+    function hideReactionPicker() {
+      dom.reactionPicker.classList.add('hidden');
+      state.reactionTargetMsg = null;
+    }
+
+    function renderReactionQuickBar() {
+      dom.reactionQuickBar.innerHTML = '';
+      QUICK_REACT_EMOJIS.forEach((em) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.title = `React with ${em}`;
+        btn.className = 'w-8 h-8 rounded-lg hover:bg-white/15 text-lg flex items-center justify-center transition active:scale-90';
+        btn.textContent = em;
+        btn.addEventListener('click', async () => {
+          const target = state.reactionTargetMsg;
+          hideReactionPicker();
+          if (target) await toggleReactionOnMessage(target, { name: em });
+        });
+        dom.reactionQuickBar.appendChild(btn);
+      });
+    }
+
+    async function fetchAllGuildEmojisFallback() {
+      if (!state.guilds.length) return;
+      for (const g of state.guilds.slice(0, 15)) {
+        if (state.allGuildEmojisByGuild.has(g.id)) continue;
+        try {
+          const list = await apiFetch(`/guilds/${g.id}/emojis`);
+          state.allGuildEmojisByGuild.set(g.id, { guildName: g.name, emojis: Array.isArray(list) ? list : [] });
+        } catch (_) {}
+      }
+      if (!dom.reactionPicker.classList.contains('hidden')) renderReactionPickerBody();
+    }
+
+    function renderReactionPickerBody() {
+      const q = dom.reactionSearchInput.value.trim().toLowerCase();
+
+      document.querySelectorAll('.react-tab-btn').forEach((b) => {
+        const tab = b.dataset.reactTab;
+        const active = tab === state.reactionTab;
+        b.className = `react-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-bold ${
+          active ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10'
+        }`;
+        if (tab === 'guild') {
+          b.classList.toggle('hidden', state.viewMode !== 'guild');
+        }
+      });
+
+      const body = dom.reactionPickerBody;
+      body.innerHTML = '';
+
+      if (state.reactionTab === 'standard') {
+        let totalShown = 0;
+        STANDARD_EMOJI_CATALOG.forEach((cat) => {
+          const filtered = cat.items.filter((it) => !q || it.k.includes(q) || it.e.includes(q));
+          if (!filtered.length) return;
+          totalShown += filtered.length;
+
+          const header = document.createElement('p');
+          header.className = 'text-[10px] font-extrabold uppercase tracking-wider text-slate-400 pt-1';
+          header.textContent = cat.category;
+          body.appendChild(header);
+
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-7 gap-1';
+          filtered.forEach((it) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.title = it.k;
+            btn.className = 'h-8 rounded-lg hover:bg-white/15 text-lg flex items-center justify-center transition active:scale-90';
+            btn.textContent = it.e;
+            btn.addEventListener('click', async () => {
+              const target = state.reactionTargetMsg;
+              hideReactionPicker();
+              if (target) await toggleReactionOnMessage(target, { name: it.e });
+            });
+            grid.appendChild(btn);
+          });
+          body.appendChild(grid);
+        });
+
+        if (totalShown === 0) {
+          body.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No built-in emoji matched your search — paste any emoji below to react!</p>';
+        }
+      } else if (state.reactionTab === 'guild') {
+        const filtered = state.guildEmojis.filter((e) => !q || e.name.toLowerCase().includes(q));
+        if (!filtered.length) {
+          body.innerHTML = '<p class="text-xs text-slate-400 text-center py-6">No custom emojis found in this server.</p>';
+          return;
+        }
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-6 gap-1.5';
+        filtered.forEach((em) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.title = `:${em.name}:${em.animated ? ' (animated)' : ''}`;
+          btn.className = 'h-10 rounded-xl hover:bg-white/15 flex items-center justify-center transition active:scale-90 relative';
+          btn.innerHTML = `<img src="${getCustomEmojiUrl(em.id, Boolean(em.animated))}" alt=":${escapeHtml(em.name)}:" class="w-7 h-7 object-contain" />`;
+          btn.addEventListener('click', async () => {
+            const target = state.reactionTargetMsg;
+            hideReactionPicker();
+            if (target) await toggleReactionOnMessage(target, { id: em.id, name: em.name, animated: Boolean(em.animated) });
+          });
+          grid.appendChild(btn);
+        });
+        body.appendChild(grid);
+      } else {
+        const canExternal = state.viewMode === 'dm' || hasPerm(PERMS.USE_EXTERNAL_EMOJIS, true);
+        if (!canExternal) {
+          const warn = document.createElement('p');
+          warn.className = 'text-[10px] text-amber-300 bg-amber-500/10 border border-amber-400/25 rounded-xl px-2.5 py-1.5';
+          warn.textContent = 'Note: Bot lacks USE_EXTERNAL_EMOJIS in this channel, so emojis from other servers may be rejected here.';
+          body.appendChild(warn);
+        }
+
+        const missingCount = state.guilds.filter((g) => !state.allGuildEmojisByGuild.has(g.id)).length;
+        if (missingCount > 0) {
+          const loadMoreBtn = document.createElement('button');
+          loadMoreBtn.type = 'button';
+          loadMoreBtn.className = 'w-full py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-semibold text-sky-300 transition';
+          loadMoreBtn.textContent = `Load emojis from ${missingCount} uncached server(s)`;
+          loadMoreBtn.addEventListener('click', () => {
+            loadMoreBtn.disabled = true;
+            loadMoreBtn.textContent = 'Loading server emojis...';
+            fetchAllGuildEmojisFallback();
+          });
+          body.appendChild(loadMoreBtn);
+        }
+
+        let anyShown = false;
+        for (const [gId, entry] of state.allGuildEmojisByGuild.entries()) {
+          const gName = entry.guildName || state.guilds.find((g) => g.id === gId)?.name || `Server ${gId}`;
+          const list = (entry.emojis || []).filter((em) => {
+            if (!q) return true;
+            return em.name.toLowerCase().includes(q) || gName.toLowerCase().includes(q);
+          });
+          if (!list.length) continue;
+          anyShown = true;
+
+          const header = document.createElement('p');
+          header.className = 'text-[10px] font-extrabold uppercase tracking-wider text-slate-400 pt-1 truncate';
+          header.textContent = gName;
+          body.appendChild(header);
+
+          const grid = document.createElement('div');
+          grid.className = 'grid grid-cols-6 gap-1.5';
+          list.forEach((em) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.title = `:${em.name}: (${gName})`;
+            btn.className = 'h-10 rounded-xl hover:bg-white/15 flex items-center justify-center transition active:scale-90';
+            btn.innerHTML = `<img src="${getCustomEmojiUrl(em.id, Boolean(em.animated))}" alt=":${escapeHtml(em.name)}:" class="w-7 h-7 object-contain" />`;
+            btn.addEventListener('click', async () => {
+              const target = state.reactionTargetMsg;
+              hideReactionPicker();
+              if (target) await toggleReactionOnMessage(target, { id: em.id, name: em.name, animated: Boolean(em.animated) });
+            });
+            grid.appendChild(btn);
+          });
+          body.appendChild(grid);
+        }
+
+        if (!anyShown) {
+          const empty = document.createElement('p');
+          empty.className = 'text-xs text-slate-400 text-center py-6';
+          empty.textContent = 'No server emojis matched or cached yet.';
+          body.appendChild(empty);
+        }
       }
     }
 
@@ -3716,14 +4478,31 @@
           r.me ? 'bg-sky-500/25 border-sky-400/50 text-sky-100' : 'bg-black/35 border-white/10 text-slate-300 hover:bg-white/10'
         }`;
         if (r.emoji?.id) {
-          const url = getCustomEmojiUrl(r.emoji.id, Boolean(r.emoji.animated));
-          btn.innerHTML = `<img src="${url}" alt="${escapeHtml(r.emoji.name)}" class="w-4 h-4 object-contain" /><span>${r.count}</span>`;
+          const cached = findCachedEmojiById(r.emoji.id);
+          const isAnim = Boolean(r.emoji.animated || cached?.animated);
+          const url = getCustomEmojiUrl(r.emoji.id, isAnim);
+          const fallback = `https://cdn.discordapp.com/emojis/${r.emoji.id}.png?size=64`;
+          btn.innerHTML = `<img src="${url}" alt="${escapeHtml(r.emoji.name || 'emoji')}" onerror="if(this.src!=='${fallback}')this.src='${fallback}'" class="w-4 h-4 object-contain" /><span>${r.count}</span>`;
         } else {
           btn.textContent = `${r.emoji?.name || '👍'} ${r.count}`;
         }
         btn.addEventListener('click', () => toggleReactionOnMessage(msg, r.emoji, Boolean(r.me)));
         row.appendChild(btn);
       });
+
+      const canReact = state.viewMode === 'dm' || hasPerm(PERMS.ADD_REACTIONS, true);
+      if (canReact) {
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.title = 'Add reaction';
+        addBtn.className = 'px-2 py-0.5 rounded-lg text-[11px] bg-white/5 hover:bg-white/15 border border-white/10 text-slate-300 hover:text-white flex items-center justify-center transition';
+        addBtn.innerHTML = '<i data-lucide="smile-plus" class="w-3.5 h-3.5"></i>';
+        addBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openReactionPicker(addBtn, msg);
+        });
+        row.appendChild(addBtn);
+      }
       return row;
     }
 
@@ -3744,6 +4523,7 @@
           }),
         });
         state.editingMessageId = null;
+        state.editingDraftText = null;
         const idx = state.messages.findIndex((m) => m.id === msg.id);
         if (idx >= 0 && updated) state.messages[idx] = { ...state.messages[idx], ...updated };
         renderMessages(false);
@@ -3768,8 +4548,12 @@
         const ta = document.createElement('textarea');
         ta.rows = 2;
         ta.maxLength = 2000;
-        ta.value = msg.content || '';
+        ta.value = state.editingDraftText ?? msg.content ?? '';
         ta.className = 'w-full rounded-xl bg-black/55 border border-sky-400/50 p-2 text-xs sm:text-sm text-white focus:outline-none resize-y';
+
+        ta.addEventListener('input', () => {
+          state.editingDraftText = ta.value;
+        });
 
         const btnRow = document.createElement('div');
         btnRow.className = 'flex items-center gap-2 text-[11px]';
@@ -3785,6 +4569,7 @@
         saveBtn.addEventListener('click', () => saveEditedMessage(msg, ta.value));
         cancelBtn.addEventListener('click', () => {
           state.editingMessageId = null;
+          state.editingDraftText = null;
           renderMessages(false);
         });
         ta.addEventListener('keydown', (e) => {
@@ -3793,6 +4578,7 @@
             saveEditedMessage(msg, ta.value);
           } else if (e.key === 'Escape') {
             state.editingMessageId = null;
+            state.editingDraftText = null;
             renderMessages(false);
           }
         });
@@ -3802,7 +4588,10 @@
         editWrap.appendChild(ta);
         editWrap.appendChild(btnRow);
         contentCol.appendChild(editWrap);
-        setTimeout(() => ta.focus(), 20);
+        setTimeout(() => {
+          ta.focus();
+          ta.setSelectionRange(ta.value.length, ta.value.length);
+        }, 20);
       } else if (msg.content) {
         const textDiv = document.createElement('div');
         textDiv.className = 'msg-content text-xs sm:text-sm text-slate-200 break-words leading-relaxed';
@@ -3835,7 +4624,10 @@
       if (!msg.content && !(msg.attachments?.length) && !(msg.embeds?.length) && !(msg.sticker_items?.length)) {
         const placeholder = document.createElement('p');
         placeholder.className = 'text-xs italic text-slate-500';
-        placeholder.textContent = '[Empty or system message]';
+        const isOtherUser = state.botUser && msg.author && msg.author.id !== state.botUser.id;
+        placeholder.textContent = (isOtherUser && (state.intents & 32768) === 0)
+          ? '[Empty text — enable MESSAGE_CONTENT intent (32768) to read user text]'
+          : '[Empty or system message]';
         contentCol.appendChild(placeholder);
       }
 
@@ -3847,6 +4639,21 @@
         subTime.className = 'hidden sm:inline text-[10px] font-mono text-slate-500 opacity-0 group-hover:opacity-100 transition';
         subTime.textContent = new Date(msg.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
         rightControls.appendChild(subTime);
+      }
+
+      const canReact = state.viewMode === 'dm' || hasPerm(PERMS.ADD_REACTIONS, true);
+      if (canReact) {
+        const reactBtn = document.createElement('button');
+        reactBtn.type = 'button';
+        reactBtn.title = 'Add reaction';
+        reactBtn.setAttribute('aria-label', 'Add reaction');
+        reactBtn.className = 'h-7 w-7 rounded-lg text-slate-400 hover:text-amber-300 hover:bg-white/10 flex items-center justify-center transition active:scale-95 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100';
+        reactBtn.innerHTML = '<i data-lucide="smile-plus" class="w-4 h-4"></i>';
+        reactBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openReactionPicker(reactBtn, msg);
+        });
+        rightControls.appendChild(reactBtn);
       }
 
       const moreBtn = document.createElement('button');
@@ -3868,6 +4675,7 @@
     }
 
     function renderMessages(scrollToBottom = false) {
+      const prevScrollTop = dom.messageFeed.scrollTop;
       dom.messageFeed.innerHTML = '';
       if (!state.messages.length) {
         const label = state.viewMode === 'dm'
@@ -3959,7 +4767,13 @@
 
       dom.messageFeed.appendChild(frag);
       lucide.createIcons({ root: dom.messageFeed });
-      if (scrollToBottom) dom.messageFeed.scrollTop = dom.messageFeed.scrollHeight;
+      if (scrollToBottom) {
+        dom.messageFeed.scrollTop = dom.messageFeed.scrollHeight;
+        dom.jumpLatestLabel.textContent = 'Jump to Latest';
+        dom.jumpLatestBtn.classList.add('hidden');
+      } else {
+        dom.messageFeed.scrollTop = prevScrollTop;
+      }
     }
 
     function jumpToMessageElement(msgId) {
@@ -4096,13 +4910,15 @@
       dom.pickerGrid.innerHTML = '';
       if (state.pickerTab === 'unicode') {
         dom.pickerGrid.className = 'max-h-56 overflow-y-auto grid grid-cols-6 gap-1.5';
-        STANDARD_EMOJIS.forEach((em) => {
+        const filtered = STANDARD_EMOJI_CATALOG.flatMap((c) => c.items).filter((it) => !q || it.k.includes(q) || it.e.includes(q));
+        filtered.forEach((it) => {
           const btn = document.createElement('button');
           btn.type = 'button';
+          btn.title = it.k;
           btn.className = 'h-9 rounded-xl hover:bg-white/10 text-xl flex items-center justify-center transition';
-          btn.textContent = em;
+          btn.textContent = it.e;
           btn.addEventListener('click', () => {
-            dom.messageInput.value += em;
+            dom.messageInput.value += it.e;
             updateCharCounter();
             dom.expressionPicker.classList.add('hidden');
             dom.messageInput.focus();
@@ -4241,6 +5057,7 @@
       ]);
       state.guildEmojis = Array.isArray(emojis) ? emojis : [];
       state.guildStickers = Array.isArray(stickers) ? stickers : [];
+      state.allGuildEmojisByGuild.set(state.activeGuild.id, { guildName: state.activeGuild.name, emojis: state.guildEmojis });
     }
 
     function renderExpressionStudio() {
@@ -4641,6 +5458,7 @@
 
     async function openMessageActionMenu(anchorEl, msg) {
       state.selectedMessage = msg;
+      state.selectedMessage._anchorEl = anchorEl;
       const author = msg.author || {};
       const inDm = state.viewMode === 'dm';
 
@@ -4923,6 +5741,8 @@
       state.intents = Number.isNaN(parsedIntents) ? RECOMMENDED_INTENTS : parsedIntents;
       state.primaryColor = dom.primaryColorPicker.value;
       state.secondaryColor = dom.secondaryColorPicker.value;
+      state.triedDropPresenceFallback = false;
+      state.intentError4014 = false;
 
       localStorage.setItem(STORAGE_KEYS.token, state.token);
       localStorage.setItem(STORAGE_KEYS.proxyUrl, state.proxyUrl);
@@ -4938,9 +5758,10 @@
 
       if (state.token) {
         await loadBotAndGuilds();
-        connectStealthGateway();
+        disconnectGateway(true);
+        connectStealthGateway(false);
       } else {
-        disconnectGateway();
+        disconnectGateway(true);
       }
     }
 
@@ -4955,7 +5776,10 @@
       state.activityUrl = '';
       state.dmChannels = [];
       state.guilds = [];
-      disconnectGateway();
+      state.allGuildEmojisByGuild.clear();
+      state.intentError4014 = false;
+      state.triedDropPresenceFallback = false;
+      disconnectGateway(true);
       applyTheme();
       refreshSetupBanner();
       switchToHomeView();
@@ -4971,7 +5795,8 @@
       dom.mobNavHomeBtn.addEventListener('click', switchToHomeView);
       dom.mobNavServersBtn.addEventListener('click', openMobileDrawer);
       dom.mobNavDmBtn.addEventListener('click', switchToDmMode);
-      dom.mobProfileStatusBtn.addEventListener('click', () => {
+      dom.mobProfileStatusBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         openMobileDrawer();
         dom.presencePopover.classList.remove('hidden');
       });
@@ -4979,12 +5804,25 @@
 
       dom.openSettingsBtn.addEventListener('click', openSettingsModal);
       dom.bannerConfigureBtn.addEventListener('click', openSettingsModal);
+      dom.bannerSafeConnectBtn.addEventListener('click', () => {
+        state.intents = UNPRIVILEGED_INTENTS;
+        state.intentError4014 = false;
+        state.triedDropPresenceFallback = false;
+        localStorage.setItem(STORAGE_KEYS.intents, String(UNPRIVILEGED_INTENTS));
+        refreshSetupBanner();
+        renderHomeTelemetry();
+        connectStealthGateway(false);
+      });
       dom.closeSettingsBtn.addEventListener('click', () => closeModal(dom.settingsModal));
       dom.cancelSettingsBtn.addEventListener('click', () => closeModal(dom.settingsModal));
       dom.saveSettingsBtn.addEventListener('click', saveSettingsAndConnect);
       dom.clearStorageBtn.addEventListener('click', clearLocalStorageData);
       dom.toggleTokenVisibilityBtn.addEventListener('click', () => {
         dom.tokenInput.type = dom.tokenInput.type === 'password' ? 'text' : 'password';
+      });
+      dom.unprivIntentsBtn.addEventListener('click', () => {
+        dom.intentsInput.value = String(UNPRIVILEGED_INTENTS);
+        renderIntentCheckboxes(UNPRIVILEGED_INTENTS);
       });
       dom.presetIntentsBtn.addEventListener('click', () => {
         dom.intentsInput.value = String(RECOMMENDED_INTENTS);
@@ -5009,9 +5847,13 @@
       dom.secondaryColorPicker.addEventListener('input', (e) => { state.themePreset = 'custom'; state.secondaryColor = e.target.value; applyTheme(); });
 
       // Presence & Status controls
-      dom.profileStatusTrigger.addEventListener('click', () => dom.presencePopover.classList.toggle('hidden'));
+      dom.profileStatusTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        dom.presencePopover.classList.toggle('hidden');
+      });
       dom.closePresenceBtn.addEventListener('click', () => dom.presencePopover.classList.add('hidden'));
-      dom.homePresenceBtn.addEventListener('click', () => {
+      dom.homePresenceBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         openMobileDrawer();
         dom.presencePopover.classList.remove('hidden');
       });
@@ -5045,11 +5887,14 @@
       });
 
       const toggleGateway = () => {
-        if (state.gatewayConnected || state.ws) {
-          disconnectGateway();
+        if (state.gatewayConnected || state.ws || state.reconnectTimer) {
+          disconnectGateway(true);
           showToast('Disconnected Gateway.', 'info');
         } else {
-          connectStealthGateway();
+          state.triedDropPresenceFallback = false;
+          state.intentError4014 = false;
+          refreshSetupBanner();
+          connectStealthGateway(false);
         }
       };
       dom.gatewayToggleBtn.addEventListener('click', toggleGateway);
@@ -5209,6 +6054,7 @@
       dom.emojiPickerBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         dom.mentionAutocomplete.classList.add('hidden');
+        hideReactionPicker();
         dom.expressionPicker.classList.toggle('hidden');
         if (!dom.expressionPicker.classList.contains('hidden')) renderExpressionPicker();
       });
@@ -5220,10 +6066,41 @@
       });
       dom.pickerSearchInput.addEventListener('input', renderExpressionPicker);
 
+      // Reaction Picker Events
+      dom.closeReactionPickerBtn.addEventListener('click', hideReactionPicker);
+      document.querySelectorAll('.react-tab-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          state.reactionTab = b.dataset.reactTab;
+          renderReactionPickerBody();
+        });
+      });
+      dom.reactionSearchInput.addEventListener('input', renderReactionPickerBody);
+      dom.customReactionForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const target = state.reactionTargetMsg;
+        const raw = dom.customReactionInput.value.trim();
+        if (!target || !raw) return;
+
+        const customMatch = raw.match(/^<(a?):([a-zA-Z0-9_]+):(\d+)>$/);
+        let emojiObj;
+        if (customMatch) {
+          emojiObj = {
+            animated: customMatch[1] === 'a',
+            name: customMatch[2],
+            id: customMatch[3],
+          };
+        } else {
+          emojiObj = { name: raw.split(/\s+/)[0] };
+        }
+        hideReactionPicker();
+        await toggleReactionOnMessage(target, emojiObj);
+      });
+
       // @ Mentions in composer
       dom.mentionBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         dom.expressionPicker.classList.add('hidden');
+        hideReactionPicker();
         if (dom.mentionAutocomplete.classList.contains('hidden')) {
           openMentionAutocomplete('');
         } else {
@@ -5267,9 +6144,12 @@
       dom.loadHistoryBtn.addEventListener('click', loadOlderMessages);
       dom.messageFeed.addEventListener('scroll', () => {
         hideMessageActionMenu();
-        dom.jumpLatestBtn.classList.toggle('hidden', isScrolledNearBottom() || state.messages.length === 0);
+        const nearBottom = isScrolledNearBottom();
+        if (nearBottom) dom.jumpLatestLabel.textContent = 'Jump to Latest';
+        dom.jumpLatestBtn.classList.toggle('hidden', nearBottom || state.messages.length === 0);
       });
       dom.jumpLatestBtn.addEventListener('click', () => {
+        dom.jumpLatestLabel.textContent = 'Jump to Latest';
         dom.messageFeed.scrollTo({ top: dom.messageFeed.scrollHeight, behavior: 'smooth' });
       });
 
@@ -5308,8 +6188,19 @@
         if (!dom.expressionPicker.contains(e.target) && !dom.emojiPickerBtn.contains(e.target)) {
           dom.expressionPicker.classList.add('hidden');
         }
+        if (!dom.reactionPicker.contains(e.target)) {
+          hideReactionPicker();
+        }
         if (!dom.mentionAutocomplete.contains(e.target) && !dom.mentionBtn.contains(e.target) && e.target !== dom.messageInput) {
           dom.mentionAutocomplete.classList.add('hidden');
+        }
+        if (
+          !dom.presencePopover.contains(e.target) &&
+          !dom.profileStatusTrigger.contains(e.target) &&
+          !dom.mobProfileStatusBtn.contains(e.target) &&
+          !dom.homePresenceBtn.contains(e.target)
+        ) {
+          dom.presencePopover.classList.add('hidden');
         }
       });
 
@@ -5325,14 +6216,17 @@
         hideMessageActionMenu();
         if (msg) {
           state.editingMessageId = msg.id;
+          state.editingDraftText = msg.content || '';
           renderMessages(false);
         }
       });
 
-      dom.actionReactBtn.addEventListener('click', () => {
+      dom.actionReactBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
         const msg = state.selectedMessage;
+        const anchor = msg?._anchorEl || dom.actionReactBtn;
         hideMessageActionMenu();
-        if (msg) toggleReactionOnMessage(msg, { name: '👍' }, false);
+        if (msg) openReactionPicker(anchor, msg);
       });
 
       dom.actionPinMsgBtn.addEventListener('click', async () => {
@@ -5404,6 +6298,7 @@
           toggleSearchPanel();
         } else if (e.key === 'Escape') {
           hideMessageActionMenu();
+          hideReactionPicker();
           dom.expressionPicker.classList.add('hidden');
           dom.mentionAutocomplete.classList.add('hidden');
           dom.presencePopover.classList.add('hidden');
@@ -5429,6 +6324,7 @@
 
     if (state.token) {
       loadBotAndGuilds();
+      connectStealthGateway(false);
     }
   </script>
 </body>
